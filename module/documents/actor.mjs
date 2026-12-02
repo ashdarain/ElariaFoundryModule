@@ -100,8 +100,8 @@ export class ElariaActor extends Actor {
     return roll3d6({
       actor: this, stat: key, bonus: String(bonus || ""), mode,
       penalty: this.system.penalties?.check ?? 0,
-      critChance: this.system.combat?.critChance ?? 0,
-      critDamage: this.system.combat?.critDamage ?? 0
+      // A plain check doesn't crit (only damage rolls do).
+      critChance: 0, critDamage: 0
     });
   }
 

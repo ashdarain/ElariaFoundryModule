@@ -31,6 +31,8 @@ export class GearData extends foundry.abstract.TypeDataModel {
         hits: text()
       }),
       damageType: text(),                    // e.g. "Phy. Slashing"
+      attackStat: text(),                    // weapons: the attack's skill mod stat ("" = Fin melee / Pre ranged,
+                                             // "none" = no skill mod roll, straight to damage)
       armourRating: nullInt({ min: 0 }),     // armour: AAR
       weight: text(),                        // armour: light / medium / heavy
       affinity: text(),                      // e.g. "Light or Fire"
@@ -69,9 +71,13 @@ export class GearData extends foundry.abstract.TypeDataModel {
    * Weapon attacks roll a skill mod first, like masteries: Finesse in melee, Precision for ranged and thrown
    * weapons (from the Melee / Ranged / … throwing tags; no such tag counts as melee). A weapon that is both
    * (daggers, javelins) starts on Finesse; pick Precision in the roll window when it's thrown.
+   * The weapon's "Attack stat" (edit mode) overrides this: any stat, or none (no skill mod roll).
    */
   get skillMod() {
     if (!/\d\s*d\s*\d/i.test(this.baseAttack?.raw ?? "")) return { raw: "", stats: [], bonus: null };
+    const chosen = this.attackStat;
+    if (chosen === "none") return { raw: "", stats: [], bonus: null };
+    if (chosen && ELARIA.stats[chosen]) return { raw: ELARIA.stats[chosen].abbr, stats: [chosen], bonus: 0, fixed: true };
     const tags = this.tagList.map(t => String(t).toLowerCase());
     const ranged = tags.some(t => /\branged?\b|throw/.test(t));
     const melee = tags.some(t => /\bmelee\b/.test(t));

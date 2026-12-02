@@ -10,7 +10,7 @@ import { AbilityData } from "./module/data/item-ability.mjs";
 import { GearData } from "./module/data/item-gear.mjs";
 import { ElariaActor } from "./module/documents/actor.mjs";
 import { ElariaItem } from "./module/documents/item.mjs";
-import { ElariaToken } from "./module/canvas/token.mjs";
+import { ElariaToken, refreshTokenBars } from "./module/canvas/token.mjs";
 import { ElariaCharacterSheet } from "./module/sheets/character-sheet.mjs";
 import { ElariaMasterySheet } from "./module/sheets/mastery-sheet.mjs";
 import { ElariaMonsterSheet } from "./module/sheets/monster-sheet.mjs";
@@ -113,6 +113,8 @@ Hooks.on("updateCombat", onWindowOpened);
 Hooks.on("updateCombatant", onUpdateCombatantWindows);
 Hooks.on("updateActor", onUnitChanged);              // KO'd at 0 HP / back up
 Hooks.on("updateToken", onUnitChanged);
+Hooks.on("updateActor", refreshTokenBars);           // token bars follow HP / MP / FTG straight away
+Hooks.on("updateToken", refreshTokenBars);
 for (const hook of ["updateCombatant", "createCombatant", "deleteCombatant", "deleteCombat", "createCombat"]) {
   Hooks.on(hook, () => ElariaTurnPanel.refresh());
 }

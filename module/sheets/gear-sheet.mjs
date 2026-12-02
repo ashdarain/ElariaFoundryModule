@@ -48,6 +48,12 @@ export class ElariaGearSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       locations: localized(ELARIA.gearLocations),
       locationLabel: L(ELARIA.gearLocations[s.location] ?? s.location),
       canRoll: item.hasDamage,
+      // Weapons: which stat the attack's skill mod uses ("" = Fin melee / Pre ranged, from the tags).
+      attackStatChoices: {
+        "": game.i18n.format("ELARIA.Gear.attackStatAuto", { stat: autoAttackStat(s) }),
+        ...Object.fromEntries(Object.entries(ELARIA.stats).map(([k, v]) => [k, L(v.label)])),
+        none: L("ELARIA.Gear.attackStatNone")
+      },
       statBlocks: [
         [L("ELARIA.Gear.baseAttack"), s.baseAttack.raw],
         [L("ELARIA.Gear.damageType"), s.damageType],
@@ -85,4 +91,13 @@ export class ElariaGearSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   static #onUse() {
     return this.document.use();
   }
+}
+
+/** What "Auto" picks for this weapon: Fin (melee), Pre (ranged / thrown), or Fin or Pre (both). */
+function autoAttackStat(system) {
+  const tags = (system.tags ?? []).map(t => String(t).toLowerCase());
+  const ranged = tags.some(t => /\branged?\b|throw/.test(t));
+  const melee = tags.some(t => /\bmelee\b/.test(t));
+  if (ranged && melee) return game.i18n.localize("ELARIA.Gear.skillBoth");
+  return ranged ? "Pre" : "Fin";
 }

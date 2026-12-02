@@ -263,6 +263,7 @@ export async function applyDamage(actor, amount, { messageId, index, label = "",
       [`flags.elaria.damageLog.${logKey(messageId, index)}`]: { amount, temp: 0, hp: -healed, resource, label, time: Date.now() }
     });
     ui.notifications.info(game.i18n.format("ELARIA.Damage.healedRes", { n: healed, name: actor.name, res: resLabel }));
+    await damageNote(actor, "healedNote", { n: healed, res: resLabel, label, value: before + healed, max: res.max });
     return amount;
   }
   const fromTemp = Math.min(res.temp ?? 0, amount);
@@ -276,8 +277,28 @@ export async function applyDamage(actor, amount, { messageId, index, label = "",
   ui.notifications.info(resource === "hp"
     ? game.i18n.format("ELARIA.Damage.applied", { n: amount, name: actor.name })
     : game.i18n.format("ELARIA.Damage.appliedRes", { n: amount, name: actor.name, res: resLabel }));
+  await damageNote(actor, "takenNote", { n: amount, res: resLabel, label, value: before - fromValue, max: res.max,
+    temp: fromTemp });
   if (resource === "hp" && before > 0 && before - fromValue <= 0) await zeroHpPrompt(actor);
   return amount;
+}
+
+/**
+ * A short public line in chat when a player character (any actor a player owns) takes damage or is healed by a
+ * card, so the table sees it even when the GM's roll is hidden. Nothing is posted for monsters and other GM
+ * actors: their numbers would give away armour and resistances.
+ */
+async function damageNote(actor, key, { n, res, label = "", value, max, temp = 0 }) {
+  if (!actor?.hasPlayerOwner) return;
+  const esc = foundry.utils.escapeHTML;
+  const text = game.i18n.format(`ELARIA.Damage.${key}`, { name: esc(actor.name), n, res })
+    + (label ? ` <span class="from">${game.i18n.format("ELARIA.Damage.noteFrom", { label: esc(label) })}</span>` : "");
+  const after = `${res} ${value}${max ? ` / ${max}` : ""}${temp ? ` · ${game.i18n.format("ELARIA.Damage.noteTemp", { n: temp })}` : ""}`;
+  return ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="elaria chat-card damage-note ${key}"><p><i class="fa-solid ${key === "healedNote" ? "fa-heart-pulse" : "fa-heart-crack"}"></i> `
+      + `${text}</p><p class="after">${esc(after)}</p></div>`
+  });
 }
 
 /** Give back what a card took (temp and value, from the resource it was taken from). */
@@ -292,6 +313,14 @@ export async function undoDamage(actor, messageId, index) {
     [`flags.elaria.damageLog.${logKey(messageId, index)}`]: null
   });
   ui.notifications.info(game.i18n.format("ELARIA.Damage.undone", { n: Math.abs(entry.amount), name: actor.name }));
+  if (actor.hasPlayerOwner) {
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="elaria chat-card damage-note undone"><p><i class="fa-solid fa-rotate-left"></i> `
+        + `${game.i18n.format("ELARIA.Damage.undoneNote", { name: foundry.utils.escapeHTML(actor.name),
+          res: game.i18n.localize(DAMAGE_RESOURCES[resource]) })}</p></div>`
+    });
+  }
 }
 
 /** 0 HP: just a prompt (Ash, 2026-11-02). Characters can take an injury; monsters can be marked defeated. */

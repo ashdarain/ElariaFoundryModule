@@ -20,6 +20,8 @@
       <input type="text" name="system.baseAttack.raw" value="{{system.baseAttack.raw}}" placeholder="2d6+Str"></label>
     <label><span>{{localize "ELARIA.Gear.damageType"}}</span>
       <input type="text" name="system.damageType" value="{{system.damageType}}" placeholder="Phy. Slashing"></label>
+    <label data-tooltip="ELARIA.Gear.attackStatHint"><span>{{localize "ELARIA.Gear.attackStat"}}</span>
+      <select name="system.attackStat">{{selectOptions attackStatChoices selected=system.attackStat}}</select></label>
     {{/if}}
     {{#if (eq system.kind "armour")}}
     <label><span>AAR</span>

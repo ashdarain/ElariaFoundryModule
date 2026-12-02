@@ -60,6 +60,7 @@ async function onCardButton(message, action) {
         actor: actorFrom(r.actorUuid), dice: r.dice, stat: r.stat, bonus: r.bonus, penalty: r.penalty,
         hits: r.hits ?? 1, targets: r.targets ?? 1, aoe: !!r.aoe, bonusPerHit: !!r.bonusPerHit,
         critChanceBonus: r.critChanceBonus ?? 0, critDamageBonus: r.critDamageBonus ?? 0, fixedCrit: !!r.fixedCrit,
+        rollCrit: (Number(r.critChance) || 0) > 0,
         label: r.label, note: r.note, img: r.img,
         skill: flags.skill ? { raw: flags.skill.raw, stats: flags.skill.stats, bonus: flags.skill.bonus } : null,
         next: flags.next ?? null,

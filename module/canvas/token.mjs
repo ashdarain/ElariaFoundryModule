@@ -74,3 +74,22 @@ export class ElariaToken extends BaseToken {
     bar.position.set(0, y);
   }
 }
+
+/**
+ * updateActor / updateToken: redraw the bars of the actor's tokens when HP, MP or FTG change. Core doesn't always
+ * redraw them straight away (the FTG bar is Elaria's own), so the sheet could show the new value before the token.
+ */
+export function refreshTokenBars(doc, changes) {
+  const isToken = doc?.documentName === "Token";
+  const touched = isToken
+    ? foundry.utils.hasProperty(changes, "delta.system") || foundry.utils.hasProperty(changes, "actorData.system")
+    : foundry.utils.hasProperty(changes, "system.resources");
+  if (!touched || !canvas?.ready) return;
+  const tokens = isToken ? [doc.object].filter(t => t) : (doc.getActiveTokens?.(false, false) ?? []);
+  for (const token of tokens) {
+    if (!token || token.destroyed) continue;
+    token.renderFlags?.set({ refreshBars: true });
+    // And now, in case the flag is only picked up on the next frame after something else.
+    if (token.bars && !token.bars.destroyed) token.drawBars();
+  }
+}

@@ -53,8 +53,9 @@
   </fieldset>
   {{/if}}
 
-  <fieldset class="crit">
-    <legend><i class="fa-solid fa-burst"></i> {{localize "ELARIA.Dice.critSection"}}</legend>
+  <fieldset class="crit {{#unless rollCrit}}off{{/unless}}">
+    <legend><i class="fa-solid fa-burst"></i> {{localize "ELARIA.Dice.critSection"}}
+      <label class="crit-toggle" data-tooltip="ELARIA.Dice.rollCritHint"><input type="checkbox" name="rollCrit" {{checked rollCrit}}> {{localize "ELARIA.Dice.rollCrit"}}</label></legend>
     <div class="crit-grid">
       <div class="crit-field">
         <span class="crit-label">{{localize "ELARIA.Dice.critChance"}}</span>

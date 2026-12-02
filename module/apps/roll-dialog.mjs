@@ -47,6 +47,8 @@ export class ElariaRollDialog extends HandlebarsApplicationMixin(ApplicationV2) 
    * @param {number} [preset.critChanceBonus]  Added on top of the character's crit chance (the base).
    * @param {number} [preset.critDamageBonus]  Added on top of the character's crit damage (the base).
    * @param {boolean} [preset.fixedCrit]       No base crit from the character (skill mod rolls).
+   * @param {boolean} [preset.rollCrit]        Roll for a crit at all. Default: only damage rolls do; a plain check
+   *                                           or skill mod doesn't (the box in the Crit section can turn it on).
    * @param {number} [preset.hits]          Hits per target (from "x3" on a mastery).
    * @param {number} [preset.targets]       Number of targets; defaults to how many tokens you have targeted (or 1).
    * @param {boolean} [preset.aoe]          One shared damage roll for all targets.
@@ -72,10 +74,11 @@ export class ElariaRollDialog extends HandlebarsApplicationMixin(ApplicationV2) 
   #setPreset({ actor = null, stat = "", dice = "3d6", bonus = "", label = "", note = "", img = "", penalty = null,
     critChanceBonus = 0, critDamageBonus = 0, fixedCrit = false, skill = null,
     hits = 1, targets = null, aoe = false, bonusPerHit = false, next = null, skip = null, damage = null,
-    isSkill = false, verdictCount = null, targetList = null, spend = null } = {}) {
+    isSkill = false, verdictCount = null, targetList = null, spend = null, rollCrit = null } = {}) {
     this.#actorUuid = actor?.uuid ?? "";
     this.#preset = {
       stat, dice: dice || "3d6", bonus: String(bonus ?? ""), label, note, img, skill, fixedCrit, next, skip, spend,
+      rollCrit: rollCrit ?? !!damage,
       penaltyOverride: penalty, critChanceBonus: Number(critChanceBonus) || 0, critDamageBonus: Number(critDamageBonus) || 0,
       hits: Math.max(1, Number(hits) || 1),
       // Default: one target per token you have targeted.
@@ -178,7 +181,8 @@ export class ElariaRollDialog extends HandlebarsApplicationMixin(ApplicationV2) 
       bonusTarget: Math.max(0, Number(f.bonusTarget) || 0),
       critChanceBonus,
       critDamageBonus,
-      critChance: base.chance + critChanceBonus,
+      rollCrit: !!f.rollCrit,
+      critChance: f.rollCrit ? base.chance + critChanceBonus : 0,
       critDamage: base.damage + critDamageBonus,
       dice: String(f.dice ?? "").trim().toLowerCase() || "3d6",
       stat: f.stat ?? "",
@@ -243,6 +247,7 @@ export class ElariaRollDialog extends HandlebarsApplicationMixin(ApplicationV2) 
     // Crit totals: base + input
     const setTotal = (sel, n) => { const el = this.element.querySelector(sel); if (el) el.textContent = `${n}%`; };
     setTotal(".crit-total.chance", Math.clamp(v.critChance, 0, 100));
+    this.element.querySelector("fieldset.crit")?.classList.toggle("off", !v.rollCrit);
     setTotal(".crit-total.damage", v.critDamage);
     // Make a non-zero penalty stand out, so one typed by accident gets noticed.
     this.element.querySelector("[name=penalty]")?.classList.toggle("has-penalty", v.penalty !== 0);

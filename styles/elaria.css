@@ -1298,3 +1298,15 @@
 .elaria-window .elaria-restore-window:hover { text-shadow: 0 0 4px #fff; }
 .elaria.turn-panel .act-now { flex-wrap: wrap; }
 .elaria.turn-panel .act-now .chip { padding: 2px 6px 2px 2px; }
+
+/* Roll window: crit off for checks */
+.elaria .roll-dialog fieldset.crit .crit-toggle, .elaria fieldset.crit .crit-toggle { margin-left: 8px; font-weight: normal; font-size: 12px; }
+.elaria fieldset.crit .crit-toggle input { margin: 0 2px 0 0; vertical-align: middle; }
+.elaria fieldset.crit.off .crit-grid, .elaria fieldset.crit.off > .hint { opacity: 0.4; pointer-events: none; }
+
+/* Chat: damage taken by player characters */
+.elaria.damage-note p { margin: 0; }
+.elaria.damage-note .fa-heart-crack { color: #b3261e; }
+.elaria.damage-note .fa-heart-pulse { color: #3d7a2e; }
+.elaria.damage-note .from { font-size: 11px; opacity: 0.8; }
+.elaria.damage-note .after { font-size: 11px; opacity: 0.8; }
