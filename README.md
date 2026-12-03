@@ -170,6 +170,10 @@ GMs get two buttons at the top of the **Actors** tab:
 
 **Monster sheet:** the Type box suggests Mob / Minion / Elite / Boss, and the GM sees a power guide under the header from the Notes tab (e.g. *Power 4 is built for party level 7–9: players have 34–49 HP, deal 15–25 (4–6d6), AR/MAR 1–8; highest monster mod about 8*).
 
+## Light and dark
+
+Elaria follows Foundry's colour scheme (**Game Settings → Interface Settings → Theme and Color Scheme**). Sheets, item windows, the roll window, dialogs, GM Tools and the Turn panel take the **Applications** scheme; chat cards take the **Interface** scheme of the chat they're in. Dark keeps the same layout with a true dark palette: near-black slate with a slight blue-violet cast and a soft violet accent. All of Elaria's colours are CSS variables at the top of `styles/elaria.css` (`:root, .theme-light` for light, `.theme-dark` for dark), so they can be tuned in one place.
+
 ## Token bars
 
 Tokens show **HP in red at the bottom**, and **MP in blue with FTG in green stacked under it at the top**. New characters and monsters default to HP as bar 1 and MP as bar 2; FTG is added automatically as a third bar (unless one of the two bars already shows it). A resource with a max of 0 (a monster with no mana) isn't drawn and the next bar moves up. When bars are shown (always, on hover, owner only …) is still Foundry's token setting. The bars are redrawn as soon as HP, MP or FTG change, so they keep up with the sheet.

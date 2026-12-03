@@ -1,20 +1,64 @@
 /* Elaria system styles. Everything is scoped under .elaria so core and other modules are untouched. */
 
-.elaria {
+/*
+ * Colours. They follow Foundry's colour scheme (Game Settings → Interface Settings → Theme and Color Scheme):
+ * Foundry marks each window, and the sidebar / chat, theme-light or theme-dark, and Elaria's colours are set on
+ * those, so every Elaria window and chat card takes the scheme of the window (or chat) it is in.
+ */
+:root, .theme-light {
   --el-ink: #2b2118;
+  --el-ink-soft: #4b3b2a;
   --el-muted: #6f6253;
   --el-paper: #f4ecdd;
+  --el-paper-light: #fffaf0;
   --el-panel: #ebe0cb;
   --el-line: #c9b896;
+  --el-line-strong: #8a7a62;
   --el-accent: #7a2e1d;
   --el-accent-soft: #a8543f;
+  --el-accent-wash: rgba(122, 46, 31, 0.1);
   --el-good: #3f6b3a;
+  --el-good-strong: #2f6b2a;
+  --el-good-bg: #e1f0d9;
   --el-bad: #b3261e;
+  --el-bad-bg: #fbe4dc;
   --el-hp: #a3352a;
   --el-mp: #2f5c9a;
+  --el-mp-text: #2f5f9e;
   --el-ftg: #4f8a3c;
+  --el-input: rgba(255, 255, 255, 0.55);
+  --el-wash-rgb: 255, 255, 255;     /* translucent highlights: rgba(var(--el-wash-rgb), calc(a * var(--el-wash-k))) */
+  --el-wash-k: 1;
   --el-radius: 6px;
 }
+.theme-dark {
+  /* A true dark mode: near-black slate with a slight blue-violet cast, low saturation, soft violet accent. */
+  --el-ink: #e3e5ee;
+  --el-ink-soft: #c2c5d3;
+  --el-muted: #8e92a6;
+  --el-paper: #16171d;
+  --el-paper-light: #22242e;
+  --el-panel: #1d1f27;
+  --el-line: #343746;
+  --el-line-strong: #565b70;
+  --el-accent: #7b70cc;
+  --el-accent-soft: #a49ce6;
+  --el-accent-wash: rgba(123, 112, 204, 0.18);
+  --el-good: #6cc08a;
+  --el-good-strong: #84d2a0;
+  --el-good-bg: rgba(108, 192, 138, 0.14);
+  --el-bad: #ef7070;
+  --el-bad-bg: rgba(239, 112, 112, 0.15);
+  --el-hp: #c94a4a;
+  --el-mp: #4f7fd6;
+  --el-mp-text: #8fb0ee;
+  --el-ftg: #4ea86a;
+  --el-input: rgba(0, 0, 0, 0.35);
+  --el-wash-rgb: 255, 255, 255;
+  --el-wash-k: 0.12;
+  --el-radius: 6px;
+}
+.elaria { color-scheme: inherit; }
 
 .elaria.sheet.character { min-width: 700px; min-height: 500px; }
 
@@ -30,7 +74,7 @@
 
 .elaria input[type="number"] { text-align: center; }
 .application.elaria :is(input[type="number"], input[type="text"], select) {
-  background: rgba(255, 255, 255, 0.55); border: 1px solid var(--el-line); color: var(--el-ink); box-shadow: none;
+  background: var(--el-input); border: 1px solid var(--el-line); color: var(--el-ink); box-shadow: none;
 }
 .application.elaria :is(input[type="number"], input[type="text"], select):focus {
   border-color: var(--el-accent); box-shadow: 0 0 0 1px var(--el-accent);
@@ -198,7 +242,12 @@
   padding: 8px 10px; background: var(--el-panel); border: 1px solid var(--el-line); border-radius: var(--el-radius);
   align-self: start;
 }
-/* Foundry styles every table (borders, header background); reset all of it first. */
+/* Foundry styles every table (borders, header background, striped rows, and a shaded box in dark mode); reset all of
+   it for every Elaria table, so each table's own rules below decide. */
+.application.elaria table,
+.application.elaria table :is(thead, tbody, tfoot, tr, th, td, caption) {
+  background: none; border: none; box-shadow: none; text-shadow: none;
+}
 .application.elaria table.substats,
 .application.elaria table.substats :is(thead, tbody, tr, th, td) {
   border: none; background: none; box-shadow: none; text-shadow: none; outline: none;
@@ -250,7 +299,7 @@
 .elaria .output-bar .create { margin-left: auto; }
 .elaria .joat-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 4px 0; font-size: 12px; color: var(--el-muted); }
 .elaria .joat-bar .chip { padding: 0 6px; border: 1px solid var(--el-line); border-radius: 8px; color: var(--el-ink); }
-.elaria .joat-bar .chip.over { border-color: var(--el-bad); color: var(--el-bad); font-weight: bold; background: #fbe4dc; }
+.elaria .joat-bar .chip.over { border-color: var(--el-bad); color: var(--el-bad); font-weight: bold; background: var(--el-bad-bg); }
 .elaria .joat-bar.over > span:first-child { color: var(--el-bad); }
 .elaria .sources { margin-bottom: 8px; }
 .elaria .sources .label { color: var(--el-muted); margin-right: 6px; }
@@ -337,10 +386,10 @@
 .elaria.chat-card dl { display: grid; grid-template-columns: auto 1fr; gap: 1px 8px; margin: 6px 0; }
 .chat-message .elaria.chat-card dt,
 .elaria.chat-card dt {
-  font-family: var(--font-body, inherit); font-weight: bold; color: #4b3b2a; text-shadow: none; filter: none;
+  font-family: var(--font-body, inherit); font-weight: bold; color: var(--el-ink-soft); text-shadow: none; filter: none;
 }
 .chat-message .elaria.chat-card dd,
-.elaria.chat-card dd { margin: 0; color: #191813; text-shadow: none; }
+.elaria.chat-card dd { margin: 0; color: var(--el-ink); text-shadow: none; }
 .elaria.chat-card .tags span {
   display: inline-block; font-size: 11px; border: 1px solid #999; border-radius: 999px; padding: 0 6px; margin: 1px;
 }
@@ -415,14 +464,14 @@
 .elaria.mastery .badge.warn { border-style: dashed; color: var(--el-muted); background: transparent; }
 .elaria.mastery .mv-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; margin: 0; }
 .elaria.mastery .mv-stat {
-  border: 1px solid var(--el-line); border-radius: var(--el-radius); background: rgba(255, 255, 255, 0.45);
+  border: 1px solid var(--el-line); border-radius: var(--el-radius); background: rgba(var(--el-wash-rgb), calc(0.45 * var(--el-wash-k)));
   padding: 4px 8px; text-align: center;
 }
 .elaria.mastery .mv-stat dt { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--el-muted); }
 .elaria.mastery .mv-stat dd { margin: 1px 0 0; font-size: 15px; font-weight: bold; color: var(--el-ink); }
 .elaria.mastery .mv-req {
   margin: 0; padding: 5px 8px; font-size: 12px; border-left: 3px solid var(--el-accent-soft);
-  background: rgba(168, 84, 63, 0.08); border-radius: 0 var(--el-radius) var(--el-radius) 0;
+  background: var(--el-accent-wash); border-radius: 0 var(--el-radius) var(--el-radius) 0;
 }
 .elaria.mastery .mv-req .fa-lock { color: var(--el-accent-soft); }
 .elaria.mastery .mv-details { flex: 1; font-size: 14px; line-height: 1.45; }
@@ -455,7 +504,7 @@
 .elaria.mastery-picker .pick {
   display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-bottom: 1px solid var(--el-line); cursor: grab;
 }
-.elaria.mastery-picker .pick:hover { background: rgba(255, 255, 255, 0.5); }
+.elaria.mastery-picker .pick:hover { background: rgba(var(--el-wash-rgb), calc(0.5 * var(--el-wash-k))); }
 .elaria.mastery-picker .pick img { width: 32px; height: 32px; flex: 0 0 auto; border: 1px solid var(--el-line); border-radius: 4px; }
 .elaria.mastery-picker .pick-main { flex: 1; min-width: 0; }
 .elaria.mastery-picker .pick-name { font-weight: bold; color: var(--el-ink); }
@@ -526,47 +575,47 @@
 
 /* ---------------- Dice: chat card ---------------- */
 
-.elaria.roll-card { color: #191813; }
+.elaria.roll-card { color: var(--el-ink); }
 .elaria.roll-card header { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-.elaria.roll-card header img { width: 30px; height: 30px; border: 1px solid #c9b896; border-radius: 4px; flex: 0 0 auto; }
+.elaria.roll-card header img { width: 30px; height: 30px; border: 1px solid var(--el-line); border-radius: 4px; flex: 0 0 auto; }
 .elaria.roll-card header .titles { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.elaria.roll-card header .note { font-size: 11px; color: #6f6253; }
+.elaria.roll-card header .note { font-size: 11px; color: var(--el-muted); }
 .elaria.roll-card .set { flex-wrap: wrap; }
 .chat-message .elaria.roll-card h3,
-.elaria.roll-card h3 { margin: 0; border: none; font-size: 15px; color: #7a2e1d; flex: 1; }
+.elaria.roll-card h3 { margin: 0; border: none; font-size: 15px; color: var(--el-accent); flex: 1; }
 .elaria.roll-card .mode { font-size: 11px; padding: 0 7px; border-radius: 999px; border: 1px solid; font-weight: bold; }
-.elaria.roll-card .mode.advantage { color: #3f6b3a; }
-.elaria.roll-card .mode.disadvantage { color: #b3261e; }
+.elaria.roll-card .mode.advantage { color: var(--el-good); }
+.elaria.roll-card .mode.disadvantage { color: var(--el-bad); }
 .elaria.roll-card .sets { display: flex; flex-direction: column; gap: 3px; }
 .elaria.roll-card .set { display: flex; align-items: center; gap: 3px; }
 .elaria.roll-card .set.dropped { opacity: 0.4; text-decoration: line-through; }
 .elaria.roll-card .die {
   min-width: 24px; height: 24px; padding: 0 3px; display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid #8a7a62; border-radius: 5px; background: #fffaf0; font-weight: bold; font-size: 13px;
+  border: 1px solid var(--el-line-strong); border-radius: 5px; background: var(--el-paper-light); font-weight: bold; font-size: 13px;
 }
 .elaria.roll-card .eq { margin-left: 4px; font-weight: bold; }
-.elaria.roll-card .breakdown { margin-top: 4px; font-size: 12px; color: #4b3b2a; }
-.elaria.roll-card .breakdown small { color: #6f6253; }
-.elaria.roll-card .crit-check { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 12px; color: #6f6253; }
+.elaria.roll-card .breakdown { margin-top: 4px; font-size: 12px; color: var(--el-ink-soft); }
+.elaria.roll-card .breakdown small { color: var(--el-muted); }
+.elaria.roll-card .crit-check { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 12px; color: var(--el-muted); }
 .elaria.roll-card .crit-check .die.d100 { min-width: 30px; }
-.elaria.roll-card .crit-check.hit { color: #2f6b2a; }
-.elaria.roll-card .crit-check.hit .die { border-color: #2f6b2a; background: #e1f0d9; }
+.elaria.roll-card .crit-check.hit { color: var(--el-good-strong); }
+.elaria.roll-card .crit-check.hit .die { border-color: var(--el-good-strong); background: var(--el-good-bg); }
 .elaria.roll-card .results { display: grid; grid-template-columns: 1fr; gap: 4px; margin-top: 6px; }
 .elaria.roll-card .results.two { grid-template-columns: 1fr 1fr; }
 .elaria.roll-card .result {
   display: flex; flex-direction: column; align-items: center; padding: 3px 4px;
-  border: 1px solid #c9b896; border-radius: 6px; background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--el-line); border-radius: 6px; background: rgba(var(--el-wash-rgb), calc(0.5 * var(--el-wash-k)));
 }
-.elaria.roll-card .result .label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #6f6253; }
+.elaria.roll-card .result .label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--el-muted); }
 .elaria.roll-card .result .value { font-size: 22px; font-weight: bold; line-height: 1.1; }
-.elaria.roll-card .result.crit { border-color: #2f6b2a; background: #e1f0d9; }
-.elaria.roll-card .result.crit .value, .elaria.roll-card .result.crit .label { color: #2f6b2a; }
-.elaria.roll-card .result.nat20 .value { color: #3f6b3a; }
-.elaria.roll-card .result.nat1 .value { color: #b3261e; }
+.elaria.roll-card .result.crit { border-color: var(--el-good-strong); background: var(--el-good-bg); }
+.elaria.roll-card .result.crit .value, .elaria.roll-card .result.crit .label { color: var(--el-good-strong); }
+.elaria.roll-card .result.nat20 .value { color: var(--el-good); }
+.elaria.roll-card .result.nat1 .value { color: var(--el-bad); }
 
 /* Placeholder (example) text in every Elaria window: italic, softer grey */
 .application.elaria input::placeholder,
-.application.elaria textarea::placeholder { font-style: italic; color: #7a7a7a; opacity: 1; }
+.application.elaria textarea::placeholder { font-style: italic; color: var(--el-muted); opacity: 1; }
 
 /* Roll window: where the roll came from (a mastery) */
 .elaria.roll-dialog .roll-source { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--el-line); }
@@ -581,7 +630,7 @@
 /* Roll window: a non-zero injury/exhaustion penalty shows in red */
 .elaria.roll-dialog .row input[name=penalty].has-penalty {
   color: var(--el-bad); font-weight: bold; border-color: var(--el-bad);
-  background: #fbe4dc; box-shadow: 0 0 0 1px var(--el-bad);
+  background: var(--el-bad-bg); box-shadow: 0 0 0 1px var(--el-bad);
 }
 .elaria.roll-dialog .row:has(input.has-penalty) > span { color: var(--el-bad); }
 
@@ -594,17 +643,17 @@
 .elaria.roll-card .reroll,
 .elaria.chat-card .reroll {
   flex: 0 0 auto; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid #c9b896; border-radius: 50%; color: #6f6253; background: rgba(255, 255, 255, 0.5); font-size: 12px;
+  border: 1px solid var(--el-line); border-radius: 50%; color: var(--el-muted); background: rgba(var(--el-wash-rgb), calc(0.5 * var(--el-wash-k))); font-size: 12px;
 }
-.elaria.roll-card .reroll:hover { color: white; background: #7a2e1d; border-color: #7a2e1d; text-shadow: none; }
+.elaria.roll-card .reroll:hover { color: white; background: var(--el-accent); border-color: var(--el-accent); text-shadow: none; }
 .elaria.roll-card .skill-roll,
 .elaria.chat-card .card-buttons button {
   display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 6px;
-  height: 28px; font-size: 13px; font-weight: bold; color: #2b2118; line-height: 1;
-  background: #ebe0cb; border: 1px solid #c9b896; border-radius: 6px; cursor: pointer;
+  height: 28px; font-size: 13px; font-weight: bold; color: var(--el-ink); line-height: 1;
+  background: var(--el-panel); border: 1px solid var(--el-line); border-radius: 6px; cursor: pointer;
 }
 .elaria.roll-card .skill-roll:hover,
-.elaria.chat-card .card-buttons button:hover { border-color: #7a2e1d; color: #7a2e1d; }
+.elaria.chat-card .card-buttons button:hover { border-color: var(--el-accent); color: var(--el-accent); }
 .elaria.chat-card .card-buttons { display: flex; flex-direction: column; gap: 0; }
 
 /* Roll window: crit = base (from the sheet) + input */
@@ -632,14 +681,14 @@
 
 /* Roll card: several targets */
 .elaria.roll-card .roll-tags { display: flex; gap: 4px; margin: 0 0 4px; }
-.elaria.roll-card .roll-tags .tag { font-size: 11px; padding: 0 7px; border: 1px solid #c9b896; border-radius: 999px; background: #ebe0cb; }
-.elaria.roll-card .per-hit b { color: #2b2118; }
-.elaria.roll-card .aoe-shared { padding: 4px 6px; border: 1px dashed #c9b896; border-radius: 6px; margin-bottom: 4px; }
-.elaria.roll-card .aoe-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #6f6253; }
+.elaria.roll-card .roll-tags .tag { font-size: 11px; padding: 0 7px; border: 1px solid var(--el-line); border-radius: 999px; background: var(--el-panel); }
+.elaria.roll-card .per-hit b { color: var(--el-ink); }
+.elaria.roll-card .aoe-shared { padding: 4px 6px; border: 1px dashed var(--el-line); border-radius: 6px; margin-bottom: 4px; }
+.elaria.roll-card .aoe-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--el-muted); }
 .elaria.roll-card .targets { display: flex; flex-direction: column; gap: 6px; }
-.elaria.roll-card .target { padding: 4px 6px 6px; border: 1px solid #c9b896; border-radius: 6px; background: rgba(255, 255, 255, 0.3); }
-.elaria.roll-card .target.is-crit { border-color: #2f6b2a; }
-.elaria.roll-card .target-name { font-weight: bold; font-size: 12px; color: #7a2e1d; margin-bottom: 2px; }
+.elaria.roll-card .target { padding: 4px 6px 6px; border: 1px solid var(--el-line); border-radius: 6px; background: rgba(var(--el-wash-rgb), calc(0.3 * var(--el-wash-k))); }
+.elaria.roll-card .target.is-crit { border-color: var(--el-good-strong); }
+.elaria.roll-card .target-name { font-weight: bold; font-size: 12px; color: var(--el-accent); margin-bottom: 2px; }
 .elaria.roll-card .target .results { margin-top: 4px; }
 .elaria.roll-card .target .result .value { font-size: 18px; }
 
@@ -652,17 +701,17 @@
 /* Skill mod card: carry on to damage */
 .elaria.roll-card .next-roll {
   display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 6px; height: 32px;
-  font-size: 14px; font-weight: bold; line-height: 1; color: white; background: #7a2e1d; border: 1px solid #7a2e1d;
+  font-size: 14px; font-weight: bold; line-height: 1; color: white; background: var(--el-accent); border: 1px solid var(--el-accent);
   border-radius: 6px; cursor: pointer;
 }
-.elaria.roll-card .next-roll:hover { background: #a8543f; }
+.elaria.roll-card .next-roll:hover { background: var(--el-accent-soft); }
 
 /* Roll card: one row per hit */
 .elaria.roll-card .hit-list { display: flex; flex-direction: column; gap: 3px; }
 .elaria.roll-card .hit-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .elaria.roll-card .hit-row .sets { flex: 0 1 auto; }
 .elaria.roll-card .hit-row .eq { display: none; }
-.elaria.roll-card .hit-label { font-size: 11px; font-weight: bold; color: #6f6253; min-width: 34px; }
+.elaria.roll-card .hit-label { font-size: 11px; font-weight: bold; color: var(--el-muted); min-width: 34px; }
 .elaria.roll-card .hit-math { font-size: 12px; margin-left: auto; white-space: nowrap; }
 
 /* ---------------- Combat tracker: reaction pips ---------------- */
@@ -673,7 +722,7 @@
   border: 2px solid rgba(220, 210, 190, 0.85); background: transparent; box-sizing: border-box;
 }
 .elaria-reactions.editable .pip { cursor: pointer; }
-.elaria-reactions.editable .pip:hover { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35); }
+.elaria-reactions.editable .pip:hover { box-shadow: 0 0 0 2px rgba(var(--el-wash-rgb), calc(0.35 * var(--el-wash-k))); }
 .elaria-reactions .pip.pass { background: #4caf50; border-color: #2e7d32; }
 .elaria-reactions .pip.fail { background: #e0453a; border-color: #a12a22; }
 
@@ -692,7 +741,7 @@
 .elaria.monster .name-row .name { min-width: 0; }
 .elaria.monster .dc {
   flex: 0 0 auto; font-size: 11px; padding: 1px 7px; border-radius: 999px; white-space: nowrap;
-  border: 1px dashed var(--el-accent-soft); color: var(--el-accent-soft); background: rgba(255, 255, 255, 0.4); font-weight: normal;
+  border: 1px dashed var(--el-accent-soft); color: var(--el-accent-soft); background: rgba(var(--el-wash-rgb), calc(0.4 * var(--el-wash-k))); font-weight: normal;
 }
 .elaria.monster .monster-vitals { display: flex; align-items: center; gap: 6px; min-width: 0; }
 
@@ -778,7 +827,7 @@
   color: #f0e6d2; background: rgba(122, 46, 29, 0.92); border: 2px solid #c9a46a; border-radius: 8px;
 }
 .elaria-react-button i { font-size: 20px; }
-.elaria-react-button:hover { background: #a8543f; box-shadow: 0 0 8px rgba(201, 164, 106, 0.8); }
+.elaria-react-button:hover { background: var(--el-accent-soft); box-shadow: 0 0 8px rgba(201, 164, 106, 0.8); }
 
 /* ---------------- React window and card ---------------- */
 
@@ -786,18 +835,18 @@
   display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: var(--el-radius);
   background: var(--el-panel); font-size: 13px;
 }
-.elaria.react-dialog .react-status.out { background: #fbe4dc; color: var(--el-bad); }
+.elaria.react-dialog .react-status.out { background: var(--el-bad-bg); color: var(--el-bad); }
 .elaria.react-dialog .react-status b { margin-left: auto; }
 .elaria.react-dialog .row input[name=penalty].has-penalty {
-  color: var(--el-bad); font-weight: bold; border-color: var(--el-bad); background: #fbe4dc; box-shadow: 0 0 0 1px var(--el-bad);
+  color: var(--el-bad); font-weight: bold; border-color: var(--el-bad); background: var(--el-bad-bg); box-shadow: 0 0 0 1px var(--el-bad);
 }
 .elaria.roll-card .dc-line { margin-top: 4px; font-size: 13px; }
-.elaria.roll-card .dc-line small { color: #6f6253; }
-.elaria.roll-card .result.verdict.pass { border-color: #2f6b2a; background: #e1f0d9; }
-.elaria.roll-card .result.verdict.pass .value, .elaria.roll-card .result.verdict.pass .label { color: #2f6b2a; }
-.elaria.roll-card .result.verdict.fail { border-color: #b3261e; background: #fbe4dc; }
-.elaria.roll-card .result.verdict.fail .value, .elaria.roll-card .result.verdict.fail .label { color: #b3261e; }
-.elaria.roll-card .react-foot { margin: 5px 0 0; font-size: 11px; color: #6f6253; }
+.elaria.roll-card .dc-line small { color: var(--el-muted); }
+.elaria.roll-card .result.verdict.pass { border-color: var(--el-good-strong); background: var(--el-good-bg); }
+.elaria.roll-card .result.verdict.pass .value, .elaria.roll-card .result.verdict.pass .label { color: var(--el-good-strong); }
+.elaria.roll-card .result.verdict.fail { border-color: var(--el-bad); background: var(--el-bad-bg); }
+.elaria.roll-card .result.verdict.fail .value, .elaria.roll-card .result.verdict.fail .label { color: var(--el-bad); }
+.elaria.roll-card .react-foot { margin: 5px 0 0; font-size: 11px; color: var(--el-muted); }
 
 /* ---------------- Inventory tab ---------------- */
 
@@ -845,7 +894,7 @@
 .elaria .gear-meta { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; font-size: 11px; }
 .elaria .gear-meta span { padding: 0 6px; border: 1px solid var(--el-line); border-radius: 999px; background: var(--el-panel); }
 .elaria .gear-meta .kind { color: var(--el-muted); }
-.elaria .gear-meta .bad { color: var(--el-bad); border-color: var(--el-bad); background: #fbe4dc; }
+.elaria .gear-meta .bad { color: var(--el-bad); border-color: var(--el-bad); background: var(--el-bad-bg); }
 .elaria .gear-effects { margin-top: 2px; font-size: 12px; color: var(--el-muted); }
 .elaria .gear-row .qty { display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--el-muted); padding-top: 4px; }
 .elaria .gear-row .qty input { width: 44px; height: 22px; text-align: center; }
@@ -909,18 +958,18 @@
 .elaria.roll-card .dc-line.gm-only { font-size: 11px; color: var(--el-muted); font-style: italic; }
 .elaria.roll-card .gm-verdict { display: flex; gap: 4px; margin-top: 4px; }
 .elaria.roll-card .gm-verdict button { flex: 1; line-height: 22px; font-size: 12px; }
-.elaria.roll-card .gm-verdict button.pass { color: #2f6b2a; border-color: #2f6b2a; }
-.elaria.roll-card .gm-verdict button.fail { color: #b3261e; border-color: #b3261e; }
-.elaria.roll-card .gm-verdict button.chosen.pass { background: #e1f0d9; }
-.elaria.roll-card .gm-verdict button.chosen.fail { background: #fbe4dc; }
+.elaria.roll-card .gm-verdict button.pass { color: var(--el-good-strong); border-color: var(--el-good-strong); }
+.elaria.roll-card .gm-verdict button.fail { color: var(--el-bad); border-color: var(--el-bad); }
+.elaria.roll-card .gm-verdict button.chosen.pass { background: var(--el-good-bg); }
+.elaria.roll-card .gm-verdict button.chosen.fail { background: var(--el-bad-bg); }
 .elaria.react-dialog .react-gm-note { margin: 4px 0; font-size: 11px; }
 
 /* Reaction picker (React button) */
 .elaria.reaction-picker .window-content { padding: 8px; }
 .elaria.reaction-picker .row.unit { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .elaria.reaction-picker .row.unit select { flex: 1; }
-.elaria.reaction-picker .react-status { display: flex; gap: 6px; align-items: center; padding: 3px 8px; margin-bottom: 6px; border-radius: 4px; background: #e1f0d9; font-size: 12px; }
-.elaria.reaction-picker .react-status.out { background: #fbe4dc; color: var(--el-bad); }
+.elaria.reaction-picker .react-status { display: flex; gap: 6px; align-items: center; padding: 3px 8px; margin-bottom: 6px; border-radius: 4px; background: var(--el-good-bg); font-size: 12px; }
+.elaria.reaction-picker .react-status.out { background: var(--el-bad-bg); color: var(--el-bad); }
 .elaria.reaction-picker .react-status b { margin-left: auto; }
 .elaria.reaction-picker .reaction-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 60vh; overflow-y: auto; }
 .elaria.reaction-picker .reaction { display: flex; gap: 8px; align-items: flex-start; padding: 5px 7px; border: 1px solid var(--el-line); border-radius: 5px; cursor: pointer; }
@@ -966,8 +1015,8 @@
 /* Apply damage (roll cards) */
 .elaria.roll-card .damage-apply { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
 .elaria.roll-card .damage-apply:empty { display: none; }
-.elaria.roll-card .apply-row button.apply { width: 100%; line-height: 24px; font-size: 12px; color: #b3261e; border-color: #b3261e; }
-.elaria.roll-card .apply-row button.apply:hover { background: #fbe4dc; }
+.elaria.roll-card .apply-row button.apply { width: 100%; line-height: 24px; font-size: 12px; color: var(--el-bad); border-color: var(--el-bad); }
+.elaria.roll-card .apply-row button.apply:hover { background: var(--el-bad-bg); }
 .elaria.roll-card .apply-row.done { display: flex; align-items: center; justify-content: space-between; font-size: 12px;
   padding: 2px 6px; border: 1px dashed var(--el-line); border-radius: 4px; color: var(--el-muted); }
 .elaria.roll-card .apply-row.done .undo { font-size: 11px; }
@@ -983,8 +1032,8 @@
 /* Bonus parts on roll cards ("+ 7 2d6 Fire") and the damage split by type */
 .elaria.roll-card .bonus-part.typed { color: #8b3a1e; }
 .elaria.roll-card .by-type { font-size: 11px; color: var(--el-muted); text-align: center; margin-top: 2px; }
-.elaria.roll-card .apply-row button.apply.heal { color: #2f6b2a; border-color: #2f6b2a; }
-.elaria.roll-card .apply-row button.apply.heal:hover { background: #e1f0d9; }
+.elaria.roll-card .apply-row button.apply.heal { color: var(--el-good-strong); border-color: var(--el-good-strong); }
+.elaria.roll-card .apply-row button.apply.heal:hover { background: var(--el-good-bg); }
 .elaria.apply-damage-dialog .flat-hit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12px; margin: 4px 0; }
 .elaria.apply-damage-dialog .flat-hit label { display: flex; align-items: center; gap: 3px; }
 
@@ -1016,15 +1065,15 @@
 .elaria.roll-card .verdict-row { display: flex; align-items: center; gap: 4px; font-size: 12px; padding: 1px 4px; border-radius: 4px; border: 1px solid var(--el-line); }
 .elaria.roll-card .verdict-row .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .elaria.roll-card .verdict-row .state { font-weight: bold; color: var(--el-muted); }
-.elaria.roll-card .verdict-row.pass { border-color: #2f6b2a; background: #e1f0d9; }
-.elaria.roll-card .verdict-row.pass .state { color: #2f6b2a; }
-.elaria.roll-card .verdict-row.fail { border-color: #b3261e; background: #fbe4dc; }
-.elaria.roll-card .verdict-row.fail .state { color: #b3261e; }
+.elaria.roll-card .verdict-row.pass { border-color: var(--el-good-strong); background: var(--el-good-bg); }
+.elaria.roll-card .verdict-row.pass .state { color: var(--el-good-strong); }
+.elaria.roll-card .verdict-row.fail { border-color: var(--el-bad); background: var(--el-bad-bg); }
+.elaria.roll-card .verdict-row.fail .state { color: var(--el-bad); }
 .elaria.roll-card .verdict-row button { flex: 0 0 auto; width: auto; line-height: 20px; font-size: 11px; padding: 0 6px; }
-.elaria.roll-card .verdict-row button.pass { color: #2f6b2a; border-color: #2f6b2a; }
-.elaria.roll-card .verdict-row button.fail { color: #b3261e; border-color: #b3261e; }
-.elaria.roll-card .verdict-row button.chosen.pass { background: #2f6b2a; color: #fff; }
-.elaria.roll-card .verdict-row button.chosen.fail { background: #b3261e; color: #fff; }
+.elaria.roll-card .verdict-row button.pass { color: var(--el-good-strong); border-color: var(--el-good-strong); }
+.elaria.roll-card .verdict-row button.fail { color: var(--el-bad); border-color: var(--el-bad); }
+.elaria.roll-card .verdict-row button.chosen.pass { background: var(--el-good-strong); color: #fff; }
+.elaria.roll-card .verdict-row button.chosen.fail { background: var(--el-bad); color: #fff; }
 .elaria.roll-card .next-roll.waiting { opacity: 0.5; cursor: not-allowed; }
 .elaria.roll-card .aoe-targets { font-size: 11px; color: var(--el-muted); margin-bottom: 2px; }
 
@@ -1090,7 +1139,7 @@
 .elaria.gm-tools .gm-section-head .amount input { width: 46px; height: 24px; text-align: center; }
 .elaria.gm-tools .hint { margin: 0; font-size: 11px; color: var(--el-muted); }
 .elaria.gm-tools .gm-players { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 8px; align-content: start; }
-.elaria.gm-tools .gm-player { border: 1px solid var(--el-line); border-radius: 6px; padding: 6px 8px; background: rgba(255, 255, 255, 0.35); display: flex; flex-direction: column; gap: 6px; }
+.elaria.gm-tools .gm-player { border: 1px solid var(--el-line); border-radius: 6px; padding: 6px 8px; background: rgba(var(--el-wash-rgb), calc(0.35 * var(--el-wash-k))); display: flex; flex-direction: column; gap: 6px; }
 .elaria.gm-tools .gm-player header { display: flex; align-items: center; gap: 8px; }
 .elaria.gm-tools .gm-player header img { width: 40px; height: 40px; border: 1px solid var(--el-line); border-radius: 4px; cursor: pointer; }
 .elaria.gm-tools .gm-player .who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -1133,8 +1182,8 @@
 /* GM Tools: Combat tab */
 .elaria.gm-tools .tab.gm-tools-combat.active { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 8px 12px; gap: 8px; }
 .elaria.gm-tools .combat-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; align-content: start; }
-.elaria.gm-tools .combat-unit { border: 2px solid #8b1e2b; border-radius: 6px; padding: 5px 7px; background: rgba(255, 255, 255, 0.35); display: flex; flex-direction: column; gap: 4px; }
-.elaria.gm-tools .combat-unit.pc { border-color: #2f5f9e; background: rgba(47, 95, 158, 0.07); }
+.elaria.gm-tools .combat-unit { border: 2px solid #8b1e2b; border-radius: 6px; padding: 5px 7px; background: rgba(var(--el-wash-rgb), calc(0.35 * var(--el-wash-k))); display: flex; flex-direction: column; gap: 4px; }
+.elaria.gm-tools .combat-unit.pc { border-color: var(--el-mp-text); background: rgba(47, 95, 158, 0.07); }
 .elaria.gm-tools .combat-unit.current { box-shadow: 0 0 0 2px #c9a46a, 0 0 10px rgba(201, 164, 106, 0.8); }
 .elaria.gm-tools .combat-unit.defeated { opacity: 0.55; filter: grayscale(0.7); }
 .elaria.gm-tools .combat-unit.is-hidden header img { opacity: 0.5; }
@@ -1155,15 +1204,15 @@
 .elaria.gm-tools .unit-res .step:hover { color: var(--el-accent); }
 .elaria.gm-tools .unit-res .bar { grid-column: 1 / -1; height: 4px; background: rgba(0, 0, 0, 0.12); border-radius: 2px; overflow: hidden; }
 .elaria.gm-tools .unit-res .fill { height: 100%; }
-.elaria.gm-tools .unit-res.hp .fill { background: #b3261e; }
-.elaria.gm-tools .unit-res.mp .fill { background: #2f5f9e; }
-.elaria.gm-tools .unit-res.ftg .fill { background: #3f6b3a; }
+.elaria.gm-tools .unit-res.hp .fill { background: var(--el-bad); }
+.elaria.gm-tools .unit-res.mp .fill { background: var(--el-mp-text); }
+.elaria.gm-tools .unit-res.ftg .fill { background: var(--el-good); }
 .elaria.gm-tools .unit-conditions { font-size: 10px; color: var(--el-muted); }
 .elaria.gm-tools .unit-row { display: flex; align-items: center; gap: 4px; font-size: 11px; }
 .elaria.gm-tools .unit-row .row-label { color: var(--el-muted); min-width: 52px; }
 .elaria.gm-tools .unit-pips { display: flex; gap: 3px; }
 .elaria.gm-tools .unit-pips .pip { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--el-ink); background: transparent; }
-.elaria.gm-tools .unit-pips .pip.pass { background: #3f9e3a; border-color: #2f6b2a; }
+.elaria.gm-tools .unit-pips .pip.pass { background: #3f9e3a; border-color: var(--el-good-strong); }
 .elaria.gm-tools .unit-pips .pip.fail { background: #c0392b; border-color: #8b1e2b; }
 .elaria.gm-tools .unit-effects { flex: 1; display: flex; flex-wrap: wrap; gap: 2px; }
 .elaria.gm-tools .unit-effects img { width: 20px; height: 20px; border: none; cursor: pointer; background: rgba(0, 0, 0, 0.6); border-radius: 3px; }
@@ -1209,19 +1258,19 @@
 .elaria .burst-name-field a { white-space: nowrap; }
 .elaria.burst-dialog .burst-search { width: 100%; margin-bottom: 6px; }
 .elaria.burst-dialog .burst-choices { max-height: 50vh; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding: 2px; }
-.elaria.burst-dialog .burst-choice { flex: 0 0 auto; padding: 6px 9px; border: 1px solid #c9b99a; border-radius: 5px; cursor: pointer; background: rgba(255, 255, 255, 0.25); }
+.elaria.burst-dialog .burst-choice { flex: 0 0 auto; padding: 6px 9px; border: 1px solid var(--el-line); border-radius: 5px; cursor: pointer; background: rgba(var(--el-wash-rgb), calc(0.25 * var(--el-wash-k))); }
 .elaria.burst-dialog .burst-choice[hidden] { display: none; }
-.elaria.burst-dialog .burst-choice.own { border-color: #7a2e1f; }
-.elaria.burst-dialog .burst-choice:hover { background: rgba(255, 255, 255, 0.5); }
-.elaria.burst-dialog .burst-choice.selected { box-shadow: 0 0 0 2px #7a2e1f; background: rgba(122, 46, 31, 0.1); }
+.elaria.burst-dialog .burst-choice.own { border-color: var(--el-accent); }
+.elaria.burst-dialog .burst-choice:hover { background: rgba(var(--el-wash-rgb), calc(0.5 * var(--el-wash-k))); }
+.elaria.burst-dialog .burst-choice.selected { box-shadow: 0 0 0 2px var(--el-accent); background: var(--el-accent-wash); }
 .elaria.burst-dialog .burst-choice .source { font-size: 11px; opacity: 0.75; }
 .elaria.burst-dialog .burst-choice .text { margin-top: 2px; font-size: 12px; line-height: 1.35; }
 .elaria.burst-dialog .burst-sources-list { display: flex; flex-direction: column; gap: 3px; max-height: 55vh; overflow-y: auto; }
 .elaria.burst-dialog .burst-sources-list h4 { margin: 6px 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.75; border: none; }
 .elaria.burst-dialog .burst-source { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 4px 8px;
-  border: 1px solid #c9b99a; border-radius: 5px; cursor: pointer; line-height: 1.25; background: rgba(255, 255, 255, 0.25); }
-.elaria.burst-dialog .burst-source:hover { background: rgba(255, 255, 255, 0.5); }
-.elaria.burst-dialog .burst-source:has(input:checked) { border-color: #7a2e1f; background: rgba(122, 46, 31, 0.1); }
+  border: 1px solid var(--el-line); border-radius: 5px; cursor: pointer; line-height: 1.25; background: rgba(var(--el-wash-rgb), calc(0.25 * var(--el-wash-k))); }
+.elaria.burst-dialog .burst-source:hover { background: rgba(var(--el-wash-rgb), calc(0.5 * var(--el-wash-k))); }
+.elaria.burst-dialog .burst-source:has(input:checked) { border-color: var(--el-accent); background: var(--el-accent-wash); }
 .elaria.burst-dialog .burst-source input { margin: 0; flex: none; }
 .elaria.burst-dialog .burst-source small { display: block; font-size: 11px; opacity: 0.75; }
 .elaria.burst-dialog .burst-total { margin: 8px 0 0; text-align: right; }
@@ -1229,12 +1278,12 @@
 .elaria .burst-card .burst-applied { margin: 4px 0 0; font-size: 12px; font-style: italic; }
 
 /* FTG / MP paid, on chat cards */
-.elaria .spent { margin: 4px 0 0; font-size: 12px; color: #4b3b2a; }
+.elaria .spent { margin: 4px 0 0; font-size: 12px; color: var(--el-ink-soft); }
 .elaria .spent .cost { font-weight: bold; margin-right: 6px; }
-.elaria .spent .cost.ftg { color: #3d7a2e; }
-.elaria .spent .cost.mp { color: #2a5aa8; }
-.elaria .spent .cost small { font-weight: normal; color: #6b5c4a; }
-.elaria .spent .cost.short, .elaria .spent .cost.short small { color: #b3261e; }
+.elaria .spent .cost.ftg { color: var(--el-good); }
+.elaria .spent .cost.mp { color: var(--el-mp-text); }
+.elaria .spent .cost small { font-weight: normal; color: var(--el-ink-soft); }
+.elaria .spent .cost.short, .elaria .spent .cost.short small { color: var(--el-bad); }
 
 /* Combat tracker: "Pass turn to…" on the current combatant */
 
@@ -1249,7 +1298,7 @@
 .elaria-window .elaria-acted-tick { margin-left: 4px; font-size: 10px; color: #5fae5f; }
 .elaria-window .elaria-window-note { display: block; font-size: 10px; line-height: 1.2; opacity: 0.8; font-style: italic; }
 .elaria-to-act { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 8px; font-size: 11px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15); }
+  border-bottom: 1px solid rgba(var(--el-wash-rgb), calc(0.15 * var(--el-wash-k))); }
 .elaria-to-act .title { text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.7; }
 .elaria-to-act .side { display: inline-flex; align-items: center; gap: 2px; padding-left: 5px; border-left: 3px solid var(--el-side); }
 .elaria-to-act .side b { margin-right: 2px; }
@@ -1261,7 +1310,7 @@
 .elaria-turn-button:hover { background: #5f86ad; }
 .elaria.turn-panel .window-content { padding: 8px; }
 .elaria.turn-panel .now { display: flex; align-items: center; gap: 8px; padding: 6px; border-left: 4px solid var(--el-side); border-radius: 4px; background: rgba(0, 0, 0, 0.05); }
-.elaria.turn-panel .now.mine { background: #e1f0d9; }
+.elaria.turn-panel .now.mine { background: var(--el-good-bg); }
 .elaria.turn-panel .now img { width: 40px; height: 40px; border: none; border-radius: 50%; object-fit: cover; }
 .elaria.turn-panel .now .who { display: flex; flex-direction: column; line-height: 1.25; }
 .elaria.turn-panel .now .label { font-size: 11px; opacity: 0.75; }
@@ -1276,16 +1325,16 @@
 .elaria.turn-panel .hint { margin: 2px 0; font-size: 12px; }
 .elaria.turn-panel .hint.small { font-size: 11px; opacity: 0.7; }
 .elaria.turn-panel .chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.elaria.turn-panel .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px 2px 2px; border: 1px solid #c9b99a; border-radius: 14px;
-  font-size: 12px; cursor: pointer; background: rgba(255, 255, 255, 0.35); }
+.elaria.turn-panel .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px 2px 2px; border: 1px solid var(--el-line); border-radius: 14px;
+  font-size: 12px; cursor: pointer; background: rgba(var(--el-wash-rgb), calc(0.35 * var(--el-wash-k))); }
 .elaria.turn-panel .chip img { width: 22px; height: 22px; border: none; border-radius: 50%; object-fit: cover; }
 .elaria.turn-panel .act-now .chip { padding: 2px; }
-.elaria.turn-panel .chip:hover { border-color: #7a2e1f; background: rgba(255, 255, 255, 0.6); }
-.elaria.turn-panel .chip.selected { border-color: #7a2e1f; box-shadow: 0 0 0 2px #7a2e1f; background: rgba(122, 46, 31, 0.12); font-weight: bold; }
+.elaria.turn-panel .chip:hover { border-color: var(--el-accent); background: rgba(var(--el-wash-rgb), calc(0.6 * var(--el-wash-k))); }
+.elaria.turn-panel .chip.selected { border-color: var(--el-accent); box-shadow: 0 0 0 2px var(--el-accent); background: var(--el-accent-wash); font-weight: bold; }
 .elaria.turn-panel .members { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
 .elaria.turn-panel .member { font-size: 11px; }
 .elaria.turn-panel .member.acted { opacity: 0.55; }
-.elaria.turn-panel .member.acted i { color: #3d7a2e; }
+.elaria.turn-panel .member.acted i { color: var(--el-good); }
 .elaria.turn-panel .member.defeated { opacity: 0.35; text-decoration: line-through; }
 .elaria.turn-panel .member.reserved { border-style: dashed; }
 .elaria.turn-dialog .row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
@@ -1306,7 +1355,7 @@
 
 /* Chat: damage taken by player characters */
 .elaria.damage-note p { margin: 0; }
-.elaria.damage-note .fa-heart-crack { color: #b3261e; }
-.elaria.damage-note .fa-heart-pulse { color: #3d7a2e; }
+.elaria.damage-note .fa-heart-crack { color: var(--el-bad); }
+.elaria.damage-note .fa-heart-pulse { color: var(--el-good); }
 .elaria.damage-note .from { font-size: 11px; opacity: 0.8; }
 .elaria.damage-note .after { font-size: 11px; opacity: 0.8; }
