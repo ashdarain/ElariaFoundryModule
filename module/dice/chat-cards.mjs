@@ -4,6 +4,7 @@ import { skillRollPreset } from "./skill.mjs";
 import { resolveReaction } from "../apps/react-dialog.mjs";
 import { renderDamageApply } from "./damage-card.mjs";
 import { hitTargets, renderVerdicts } from "./verdict-card.mjs";
+import { renderRetarget } from "./retarget.mjs";
 
 /**
  * Buttons on Elaria chat cards:
@@ -19,6 +20,7 @@ export function onRenderChatMessage(message, html) {
   hideRollDetails(message, html);
   renderDamageApply(message, html);
   renderVerdicts(message, html);
+  renderRetarget(message, html);
   const buttons = html?.querySelectorAll("[data-elaria-action]");
   if (!buttons?.length) return;
   const mine = message.isAuthor || game.user.isGM;

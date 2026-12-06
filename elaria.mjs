@@ -26,7 +26,7 @@ import { addCompendiumTypeChoices, onPreCreateItem, patchCreateCompendium } from
 import { applyPackBanners, patchBannersInSidebar } from "./module/apps/compendium-banners.mjs";
 import { ElariaRollDialog } from "./module/apps/roll-dialog.mjs";
 import { roll3d6, rollDice, rollD20 } from "./module/dice/check.mjs";
-import { onHotbarDrop, useMastery } from "./module/helpers/hotbar.mjs";
+import { onHotbarDrop, useMastery, onItemChangedForMacros } from "./module/helpers/hotbar.mjs";
 import { onRenderChatMessage } from "./module/dice/chat-cards.mjs";
 import { onUpdateActorDamage } from "./module/dice/damage-card.mjs";
 import { onRenderCombatTracker, onUpdateCombat } from "./module/combat/reactions.mjs";
@@ -125,6 +125,7 @@ Hooks.once("ready", () => initReactButton());
 
 // Masteries dragged to the hotbar
 Hooks.on("hotbarDrop", onHotbarDrop);
+Hooks.on("updateItem", onItemChangedForMacros);   // hotbar macros keep the mastery's icon and name
 
 // Dice buttons under the chat box
 Hooks.once("ready", () => initChatDiceButtons());

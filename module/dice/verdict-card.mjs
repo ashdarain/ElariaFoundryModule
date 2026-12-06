@@ -17,6 +17,7 @@ export function renderVerdicts(message, html) {
     const state = data.results[i];
     const row = document.createElement("div");
     row.className = `verdict-row ${state === true ? "pass" : state === false ? "fail" : "pending"}`;
+    row.dataset.index = i;
     const label = state === true ? L("ELARIA.Dice.hit") : state === false ? L("ELARIA.Dice.miss") : L("ELARIA.React.pending");
     row.innerHTML = `<span class="who">${esc(t.name || L("ELARIA.Dice.target"))}</span>`
       + (gm

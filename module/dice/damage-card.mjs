@@ -24,11 +24,15 @@ export function renderDamageApply(message, html) {
     const actor = tokenDoc?.actor ?? null;
     if (entry.tokenUuid) {
       if (!actor || !canApplyTo(actor)) return;
-      box.append(targetRow({ message, data, entry, index, actor, showBreakdown }));
+      const row = targetRow({ message, data, entry, index, actor, showBreakdown });
+      row.dataset.index = index;
+      box.append(row);
     } else {
       // Not targeted at roll time: apply to whichever tokens are selected when clicking.
       if (!game.user.isGM && !game.actors.some(a => a.isOwner && a.type === "character")) return;
-      box.append(selectedRow({ message, data, entry, index, showBreakdown }));
+      const row = selectedRow({ message, data, entry, index, showBreakdown });
+      row.dataset.index = index;
+      box.append(row);
     }
   });
 }

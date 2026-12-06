@@ -524,8 +524,8 @@
       "penalty": "Injury / exhaustion",
       "penaltyShort": "penalty",
       "rollCrit": "Roll for crit",
-    "rollCritHint": "Only damage rolls crit, so this is ticked for damage and off for checks and skill mods. Tick it for a damage roll typed in by hand.",
-    "critSection": "Crit",
+      "rollCritHint": "Only damage rolls crit, so this is ticked for damage and off for checks and skill mods. Tick it for a damage roll typed in by hand.",
+      "critSection": "Crit",
       "critChance": "Crit chance",
       "critDamage": "Crit damage",
       "critFromSheet": "The base comes from {name}'s sheet; add any extra crit from the mastery or situation. A d100 at or under the total crit chance crits.",
@@ -1076,6 +1076,14 @@
       "removeIntro": "<b>{name}</b> is KO'd or defeated, so one of the {side}'s windows is removed. Which one? (It goes when the current turn ends.)",
       "removeButton": "Remove this window",
       "ownWindow": "{name}'s own window"
+    },
+    "Retarget": {
+      "all": "Use my targets",
+      "allHint": "GM: point this card at the tokens you have targeted now (in order), e.g. when the wrong one was targeted. The damage is worked out for the new targets when applied.",
+      "oneHint": "GM: point this target at the token you have targeted now",
+      "noTargets": "Target the token(s) first (T key, or the targeting tool).",
+      "applied": "Damage was already applied to {names}: undo it before changing that target.",
+      "countDiffers": "You have {n} targets; the card has {slots}. They were matched in order."
     }
   }
 }

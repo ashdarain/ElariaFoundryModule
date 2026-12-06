@@ -1359,3 +1359,9 @@
 .elaria.damage-note .fa-heart-pulse { color: var(--el-good); }
 .elaria.damage-note .from { font-size: 11px; opacity: 0.8; }
 .elaria.damage-note .after { font-size: 11px; opacity: 0.8; }
+
+/* Chat cards: GM retargeting */
+.elaria .apply-row .retarget-one, .elaria .verdict-row .retarget-one { flex: 0 0 auto; margin-left: 6px; color: var(--el-muted); cursor: pointer; }
+.elaria .retarget-one:hover { color: var(--el-accent); }
+.elaria .retarget-bar { margin-top: 4px; text-align: right; }
+.elaria .retarget-bar button { width: auto; height: 22px; line-height: 1; padding: 0 8px; font-size: 11px; }
