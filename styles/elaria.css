@@ -1365,3 +1365,92 @@
 .elaria .retarget-one:hover { color: var(--el-accent); }
 .elaria .retarget-bar { margin-top: 4px; text-align: right; }
 .elaria .retarget-bar button { width: auto; height: 22px; line-height: 1; padding: 0 8px; font-size: 11px; }
+
+/* ---------------- Status effects ---------------- */
+.elaria sup.fx { margin-left: 2px; font-size: 10px; font-weight: bold; color: var(--el-accent); vertical-align: super; }
+.elaria .status-tab { padding: 10px 12px; }
+.elaria .status-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.elaria .status-head h3 { flex: 1; margin: 0; border: none; }
+.elaria .status-head .add-status { width: auto; height: 26px; line-height: 1; padding: 0 10px; }
+.elaria .status-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.elaria .status-item { display: grid; grid-template-columns: 36px 1fr auto auto; gap: 8px; align-items: start; padding: 6px 8px;
+  border: 1px solid var(--el-line); border-radius: var(--el-radius); background: var(--el-panel); }
+.elaria .status-item.disabled { opacity: 0.5; }
+.elaria .status-img { width: 36px; height: 36px; border: none; border-radius: 4px; background: rgba(0, 0, 0, 0.35); cursor: pointer; }
+.elaria .status-main { min-width: 0; }
+.elaria .status-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.elaria .status-name { font-weight: bold; font-size: 14px; cursor: pointer; }
+.elaria .status-duration { font-size: 11px; color: var(--el-muted); }
+.elaria .status-summary { margin-top: 3px; }
+.elaria .status-summary .chip { font-size: 11px; padding: 0 6px; }
+.elaria .status-summary .chip.grant { border-color: var(--el-good); color: var(--el-good); }
+.elaria .status-rules { display: none; margin-top: 4px; font-size: 12px; line-height: 1.35; color: var(--el-ink-soft); }
+.elaria .status-item.open .status-rules { display: block; }
+.elaria .status-rules p { margin: 0 0 4px; }
+.elaria .status-rules .pending { color: var(--el-muted); font-style: italic; }
+.elaria .status-rules .notes { font-style: italic; }
+.elaria .status-stacks { display: flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; padding-top: 2px; }
+.elaria .status-stacks a { color: var(--el-muted); }
+.elaria .status-stacks a:hover, .elaria .status-controls a:hover { color: var(--el-accent); }
+.elaria .status-controls { display: flex; gap: 8px; color: var(--el-muted); padding-top: 3px; }
+.elaria .status-tab .others-head { margin: 12px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--el-muted); border: none; }
+.elaria .status-list.others .status-item { grid-template-columns: 28px 1fr auto; padding: 3px 8px; }
+.elaria .status-list.others .status-img { width: 28px; height: 28px; }
+.elaria .status-tab .empty { margin: 10px 0; }
+/* How far a rules status is automated (the "not automated" one is a small red tag) */
+.elaria .auto { font-size: 10px; padding: 0 5px; border-radius: 8px; border: 1px solid var(--el-line); color: var(--el-muted); white-space: nowrap; }
+.elaria .auto.no { color: var(--el-bad); border-color: var(--el-bad); }
+.elaria .auto.custom { color: var(--el-accent); border-color: var(--el-accent); }
+
+/* Picker */
+.elaria.status-pick-dialog button[data-action="pick"] { display: none; }
+.elaria.status-pick-dialog .status-pick-top { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+.elaria.status-pick-dialog .status-search { flex: 1; }
+.elaria.status-pick-dialog .status-pick-top label { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12px; }
+.elaria.status-pick-dialog .status-pick-top input[type=number] { width: 50px; }
+.elaria.status-pick-dialog .status-choices { max-height: 55vh; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 4px; }
+.elaria.status-pick-dialog .status-choices > * { flex: 0 0 auto; }
+.elaria.status-pick-dialog .status-choices h4 { margin: 6px 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.75; border: none; }
+.elaria.status-pick-dialog .status-choice { display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px; width: 100%;
+  height: auto; min-height: 0; max-height: none; padding: 5px 8px; overflow: visible; text-align: left; line-height: 1.3; white-space: normal; }
+.elaria.status-pick-dialog .status-choice[hidden] { display: none; }
+.elaria.status-pick-dialog .status-choice img { width: 30px; height: 30px; flex: 0 0 30px; border: none; background: rgba(0, 0, 0, 0.35); border-radius: 4px; }
+.elaria.status-pick-dialog .status-choice .text { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: baseline; }
+.elaria.status-pick-dialog .status-choice small { flex: 0 0 100%; font-size: 11px; opacity: 0.8;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+
+/* Editor */
+.elaria.status-editor .window-content { padding: 0; display: flex; flex-direction: column; }
+.elaria.status-editor .status-editor-body { padding: 10px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.elaria.status-editor .se-head { display: flex; gap: 10px; align-items: flex-start; }
+.elaria.status-editor .se-icon img, .elaria.status-editor img.se-icon { width: 56px; height: 56px; border: 1px solid var(--el-line); border-radius: 6px; background: rgba(0, 0, 0, 0.35); cursor: pointer; }
+.elaria.status-editor .se-name { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.elaria.status-editor .se-name h3 { margin: 0; border: none; }
+.elaria.status-editor .se-name .rules { margin: 0; font-size: 12px; line-height: 1.35; }
+.elaria.status-editor label > span { display: block; font-size: 11px; color: var(--el-muted); margin-bottom: 1px; }
+.elaria.status-editor label.checkbox { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.elaria.status-editor .se-block textarea { width: 100%; resize: vertical; }
+.elaria.status-editor fieldset { margin: 0; padding: 6px 8px; border: 1px solid var(--el-line); border-radius: var(--el-radius); }
+.elaria.status-editor legend { padding: 0 4px; font-weight: bold; font-size: 12px; }
+.elaria.status-editor .se-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.elaria.status-editor .se-row label { flex: 1 1 100px; }
+.elaria.status-editor .se-mods { display: flex; flex-direction: column; gap: 4px; margin: 4px 0; }
+.elaria.status-editor .se-mod { display: grid; grid-template-columns: 1fr 70px auto auto; gap: 6px; align-items: center; }
+.elaria.status-editor .se-mod .remove { color: var(--el-muted); }
+.elaria.status-editor .se-mod .remove:hover { color: var(--el-bad); }
+.elaria.status-editor .add-mod { width: auto; height: 24px; line-height: 1; padding: 0 10px; font-size: 12px; }
+.elaria.status-editor .se-footer { padding: 8px 12px; border-top: 1px solid var(--el-line); }
+.elaria.status-editor .se-footer button { width: 100%; height: 30px; }
+
+/* Chat */
+.elaria.status-note p, .elaria.status-note ul { margin: 0; }
+.elaria.status-note ul { padding-left: 18px; font-size: 12px; }
+.elaria.status-note li.note { font-style: italic; }
+.elaria.status-card header { display: flex; align-items: center; gap: 6px; }
+.elaria.status-card header img { width: 28px; height: 28px; border: none; background: rgba(0, 0, 0, 0.35); border-radius: 4px; }
+.elaria.status-card h3 { margin: 0; border: none; }
+.elaria.status-card .meta { margin: 2px 0 4px; font-size: 11px; opacity: 0.8; }
+
+/* Token HUD status palette: keep the icons a usable size (Elaria has fewer, larger statuses than core) */
+#token-hud .palette.status-effects { grid-template-columns: repeat(5, 36px); gap: 4px; width: auto; }
+#token-hud .palette.status-effects .effect-control { width: 36px; height: 36px; max-width: none; }

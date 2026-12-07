@@ -1,3 +1,4 @@
+import { STATUS_ACTIONS, statusTabContext } from "../status/status-ui.mjs";
 import { ELARIA } from "../config.mjs";
 import { ElariaMasteryPicker } from "../apps/mastery-picker.mjs";
 import { addMasteriesToActor, addGearToActor } from "../helpers/masteries.mjs";
@@ -43,7 +44,8 @@ export class ElariaCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV
       chooseBurst: ElariaCharacterSheet.#onChooseBurst,
       addBurstGauge: ElariaCharacterSheet.#onAddBurstGauge,
       resetBurstGauge: ElariaCharacterSheet.#onResetBurstGauge,
-      useBurst: ElariaCharacterSheet.#onUseBurst
+      useBurst: ElariaCharacterSheet.#onUseBurst,
+      ...STATUS_ACTIONS
     }
   };
 
@@ -54,12 +56,13 @@ export class ElariaCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV
     masteries: { template: `${TEMPLATES}/tab-masteries.hbs`, scrollable: [""] },
     inventory: { template: `${TEMPLATES}/tab-inventory.hbs`, scrollable: [""] },
     crafting: { template: `${TEMPLATES}/tab-crafting.hbs`, scrollable: [""] },
-    bio: { template: `${TEMPLATES}/tab-bio.hbs`, scrollable: [""] }
+    bio: { template: `${TEMPLATES}/tab-bio.hbs`, scrollable: [""] },
+    status: { template: `${TEMPLATES}/tab-status.hbs`, scrollable: [""] }
   };
 
   static TABS = {
     primary: {
-      tabs: [{ id: "stats" }, { id: "masteries" }, { id: "inventory" }, { id: "crafting" }, { id: "bio" }],
+      tabs: [{ id: "stats" }, { id: "masteries" }, { id: "inventory" }, { id: "crafting" }, { id: "bio" }, { id: "status" }],
       initial: "stats",
       labelPrefix: "ELARIA.Tab"
     }
@@ -142,6 +145,7 @@ export class ElariaCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV
       case "inventory": this.#prepareInventory(context); break;
       case "crafting": await this.#prepareCrafting(context); break;
       case "bio": await this.#prepareBio(context); break;
+      case "status": context.statusTab = await statusTabContext(this.document, this); break;
     }
     return context;
   }

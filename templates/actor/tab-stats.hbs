@@ -71,7 +71,7 @@
             <td class="bonus">
               {{#unless noBonus}}<input type="number" name="system.bonuses.{{key}}" value="{{bonus}}" step="1">{{/unless}}
             </td>
-            <td class="total">{{total}}{{suffix}}</td>
+            <td class="total">{{total}}{{suffix}}{{#if effects}}<sup class="fx" data-tooltip="ELARIA.Status.fromStatuses">{{numberFormat effects sign=true}}</sup>{{/if}}</td>
           </tr>
           {{/each}}
         </tbody>

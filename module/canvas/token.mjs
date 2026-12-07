@@ -27,6 +27,59 @@ export class ElariaToken extends BaseToken {
     return h;
   }
 
+  /* -------- Status stack numbers on the effect icons -------- */
+
+  /**
+   * Foundry draws one icon per effect but has no stack count. After it draws them, each icon of an Elaria status
+   * with more than one stack is tagged with its stacks (matched by image; when two effects share an image, neither
+   * gets a number). Never allowed to break the token.
+   */
+  async _drawEffects() {
+    await super._drawEffects();
+    try {
+      const counts = new Map();
+      for (const effect of this.actor?.temporaryEffects ?? []) {
+        if (!effect.img) continue;
+        const stacks = Number(effect.flags?.elaria?.status?.stacks) || 1;
+        const list = counts.get(effect.img) ?? [];
+        list.push(stacks);
+        counts.set(effect.img, list);
+      }
+      for (const sprite of this.effects?.children ?? []) {
+        if (!(sprite instanceof PIXI.Sprite) || sprite === this.effects.overlay) continue;
+        const src = sprite.texture?.baseTexture?.resource?.src ?? sprite.texture?.baseTexture?.resource?.url ?? "";
+        const match = [...counts.keys()].find(img => src && (src === img || src.endsWith(img) || decodeURI(src).endsWith(img)));
+        const list = match ? counts.get(match) : null;
+        sprite.elariaStacks = list?.length === 1 && list[0] > 1 ? list[0] : 0;
+      }
+    } catch (err) { console.warn("Elaria | status stack numbers", err); }
+  }
+
+  _refreshEffects() {
+    super._refreshEffects();
+    try {
+      for (const sprite of this.effects?.children ?? []) {
+        if (!(sprite instanceof PIXI.Sprite)) continue;
+        const n = sprite.elariaStacks ?? 0;
+        let label = sprite.elariaLabel;
+        if (!n) { if (label) label.visible = false; continue; }
+        if (!label || label.destroyed) {
+          label = sprite.elariaLabel = sprite.addChild(new PIXI.Text("", {
+            fontFamily: "Signika, sans-serif", fontWeight: "bold", fill: 0xffffff, stroke: 0x000000, strokeThickness: 4
+          }));
+          label.anchor.set(1, 1);
+        }
+        // The icon is scaled to the effect size; the number is drawn at screen size in its bottom right corner.
+        const size = sprite.width || 20;
+        label.text = String(n);
+        label.style.fontSize = Math.max(10, Math.round(size * 0.6));
+        label.scale.set(1 / (sprite.scale.x || 1), 1 / (sprite.scale.y || 1));
+        label.position.set(sprite.texture.width, sprite.texture.height);
+        label.visible = true;
+      }
+    } catch (err) { console.warn("Elaria | status stack numbers", err); }
+  }
+
   drawBars() {
     super.drawBars();
     const bars = this.bars;

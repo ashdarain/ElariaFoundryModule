@@ -2,5 +2,5 @@
   <span class="name">{{label}}</span>
   {{#if showBase}}<span class="base">{{numberFormat base sign=true}}%</span>{{/if}}
   <input type="number" name="system.resistances.{{key}}" value="{{bonus}}" step="5">
-  <span class="total">{{numberFormat total sign=true}}%</span>
+  <span class="total">{{numberFormat total sign=true}}%{{#if effects}}<sup class="fx" data-tooltip="ELARIA.Status.fromStatuses">{{numberFormat effects sign=true}}</sup>{{/if}}</span>
 </div>

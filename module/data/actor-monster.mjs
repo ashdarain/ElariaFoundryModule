@@ -1,5 +1,6 @@
 import { ELARIA } from "../config.mjs";
 import * as R from "../rules.mjs";
+import { emptyFx, movementAfterStatuses } from "../status/definitions.mjs";
 
 const f = foundry.data.fields;
 const int = (initial = 0, opts = {}) => new f.NumberField({ required: true, nullable: false, integer: true, initial, ...opts });
@@ -90,8 +91,27 @@ export class MonsterData extends foundry.abstract.TypeDataModel {
     return super.migrateData(source);
   }
 
+  /** Status effects add to these (Active Effect changes on system.fx.*; see module/status). */
+  prepareBaseData() {
+    this.fx = emptyFx();
+  }
+
   prepareDerivedData() {
-    for (const r of Object.values(this.resources)) r.value = Math.min(r.value, r.max);
+    const fx = this.fx ?? emptyFx();
+    const src = this._source ?? {};
+    // What the GM typed (stat modifiers, maximums) + statuses. Worked out from the stored values every time, so a
+    // status is never saved into them; the sheet's inputs show the typed value.
+    for (const [k, s] of Object.entries(this.stats)) {
+      s.typed = src.stats?.[k]?.mod ?? s.mod;
+      s.effects = fx.stats[k] ?? 0;
+      s.mod = s.typed + s.effects;
+    }
+    for (const [k, r] of Object.entries(this.resources)) {
+      r.typedMax = src.resources?.[k]?.max ?? r.max;
+      r.effects = fx.max[k] ?? 0;
+      r.max = Math.max(0, r.typedMax + r.effects);
+      r.value = Math.min(r.value, r.max);
+    }
     const p = this.details.power;
     // Resistances: built in from the monster's form and its elements (the Elements field), plus the bonus typed in.
     const elementKeys = Object.keys(ELARIA.resistanceElements);
@@ -99,13 +119,17 @@ export class MonsterData extends foundry.abstract.TypeDataModel {
     const base = { ...R.elementResistances(this.elementList, ELARIA.elementAffinity), ...R.formResistances(this.details.form) };
     this.resistanceTotals = Object.fromEntries(Object.entries(this.resistances).map(([k, bonus]) => {
       const b = base[k] ?? 0;
-      return [k, { base: b, bonus, total: b + bonus }];
+      const effects = fx.res[k] ?? 0;
+      return [k, { base: b, bonus, effects, total: b + bonus + effects }];
     }));
     // Defence and combat: formula + the GM's bonus (same shape as a character's, so dice and damage code can read it).
     const mods = Object.fromEntries(Object.entries(this.stats).map(([k, s]) => [k, s.mod]));
     const b = this.bonuses;
     const sub = {};
-    const put = (key, base) => (sub[key] = { base, bonus: b[key] ?? 0, total: base + (b[key] ?? 0) });
+    const put = (key, base) => {
+      const effects = fx.sub[key] ?? 0;
+      return (sub[key] = { base, bonus: b[key] ?? 0, effects, total: base + (b[key] ?? 0) + effects });
+    };
     const fbase = monsterBase(mods);
     put("nar", fbase.nar);
     put("nmar", fbase.nmar);
@@ -113,17 +137,21 @@ export class MonsterData extends foundry.abstract.TypeDataModel {
     put("ar", sub.nar.total + sub.aar.total);
     put("mar", sub.nmar.total + sub.aar.total);
     for (const k of ["critChance", "critDamage", "mv", "reacts", "passiveAwareness"]) put(k, fbase[k]);
+    sub.mv.total = movementAfterStatuses(sub.mv.total, fx);
     this.substats = sub;
     Object.assign(this.defence, { nar: sub.nar.total, nmar: sub.nmar.total, aar: sub.aar.total, ar: sub.ar.total, mar: sub.mar.total });
     this.combat = { critChance: sub.critChance.total, critDamage: sub.critDamage.total, mv: sub.mv.total,
       reacts: Math.max(0, sub.reacts.total), passiveAwareness: sub.passiveAwareness.total };
     this.natureDC = { overview: 10 + p, vitals: 8 + p, stats: 14 + p, loot: 12 + p, abilities: 16 + p };
-    // Same shape as characters where the dice code looks (crit, initiative, check penalty).
-    this.penalties = { check: 0, initiative: 0 };
+    // Same shape as characters where the dice code looks (crit, initiative, check penalty): statuses only.
+    const rolls = fx.rolls;
+    const check = -(rolls.all + rolls.check);
+    this.penalties = { check, skill: check - rolls.skill, damage: -(rolls.all + rolls.damage),
+      initiative: -(rolls.all + rolls.initiative) };
   }
 
   getRollData() {
-    const data = { ...this, initiativePenalty: 0, power: this.details.power };
+    const data = { ...this, initiativePenalty: this.penalties?.initiative ?? 0, power: this.details.power };
     for (const [k, s] of Object.entries(this.stats)) data[k] = s.mod;
     return data;
   }

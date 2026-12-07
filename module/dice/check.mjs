@@ -69,7 +69,8 @@ export async function rollDice({ actor = null, stat = "", bonus = "", bonusPerHi
   const mod = stat && actor ? actor.system.stats?.[stat]?.mod ?? 0 : 0;
   const statLabel = stat ? L(ELARIA.stats[stat]?.label ?? stat) : "";
   bonus = String(bonus ?? "").trim();
-  penalty = Math.max(0, Math.round(Number(penalty) || 0));
+  // A negative penalty adds (a roll bonus from a status).
+  penalty = Math.round(Number(penalty) || 0);
   hits = Math.clamp(Math.round(Number(hits) || 1), 1, 50);
   targets = Math.clamp(Math.round(Number(targets) || 1), 1, 50);
   // The damage roll after this skill roll gets the number of targets rolled for.
@@ -173,7 +174,7 @@ export async function rollDice({ actor = null, stat = "", bonus = "", bonusPerHi
     return `<span class="part bonus-part ${p.profile ? "typed" : ""}">${sign(p.value)}${name ? ` <small>${esc(name)}</small>` : ""}</span>`;
   }).join(" ");
   const tailHTML = d => (bonus && !bonusPerHit ? ` ${bonusPart(d.once)}` : "")
-    + (penalty ? ` <span class="part">− ${penalty} <small>${L("ELARIA.Dice.penaltyShort")}</small></span>` : "");
+    + (penalty ? ` <span class="part">${penalty > 0 ? "−" : "+"} ${Math.abs(penalty)} <small>${L(penalty > 0 ? "ELARIA.Dice.penaltyShort" : "ELARIA.Dice.statusBonusShort")}</small></span>` : "");
   // Damage rolls with typed parts: the total split by type ("11 Physical · 7 Fire · 4 Wind").
   const extrasOf = d => {
     const map = new Map();

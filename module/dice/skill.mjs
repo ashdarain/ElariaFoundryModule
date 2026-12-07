@@ -34,6 +34,8 @@ export function skillRollPreset({ actor = null, skill, name = "", img = "", targ
     actor,
     dice: "3d6",
     stat,
+    // Injuries / exhaustion and status roll modifiers for skill mods (null: the roll window uses the check penalty).
+    penalty: actor?.system.penalties?.skill ?? null,
     bonus: skill.bonus ? String(skill.bonus) : "",
     label: name ? game.i18n.format("ELARIA.Dice.skillLabel", { name }) : game.i18n.localize("ELARIA.Dice.skillCheck"),
     note: game.i18n.format("ELARIA.Dice.skillNote", { mod: skill.raw })

@@ -1,3 +1,4 @@
+import { STATUS_ACTIONS, statusTabContext } from "../status/status-ui.mjs";
 import { ELARIA } from "../config.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -24,7 +25,8 @@ export class ElariaMonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2)
       postItem: ElariaMonsterSheet.#onPostItem,
       editItem: ElariaMonsterSheet.#onEditItem,
       deleteItem: ElariaMonsterSheet.#onDeleteItem,
-      openTokenConfig: ElariaMonsterSheet.#onOpenTokenConfig
+      openTokenConfig: ElariaMonsterSheet.#onOpenTokenConfig,
+      ...STATUS_ACTIONS
     }
   };
 
@@ -34,12 +36,13 @@ export class ElariaMonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2)
     stats: { template: `${TEMPLATES}/tab-stats.hbs`, scrollable: [""] },
     abilities: { template: `${TEMPLATES}/tab-abilities.hbs`, scrollable: [""] },
     notes: { template: `${TEMPLATES}/tab-notes.hbs`, scrollable: [""] },
+    status: { template: "systems/elaria/templates/actor/tab-status.hbs", scrollable: [""] },
     token: { template: `${TEMPLATES}/tab-token.hbs`, scrollable: [""] }
   };
 
   static TABS = {
     primary: {
-      tabs: [{ id: "stats" }, { id: "abilities" }, { id: "notes" }, { id: "token" }],
+      tabs: [{ id: "stats" }, { id: "abilities" }, { id: "notes" }, { id: "status" }, { id: "token" }],
       initial: "stats",
       labelPrefix: "ELARIA.MonsterTab"
     }
@@ -60,7 +63,7 @@ export class ElariaMonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2)
       tabs: this._prepareTabs("primary"),
       resourceList: ["hp", "ftg", "mp"].map(key => {
         const r = system.resources[key];
-        return { key, label: `ELARIA.Resource.${key}`, value: r.value, max: r.max,
+        return { key, label: `ELARIA.Resource.${key}`, value: r.value, max: r.max, typedMax: r.typedMax ?? r.max, effects: r.effects ?? 0,
           pct: r.max ? Math.clamp(Math.round(r.value / r.max * 100), 0, 100) : 0 };
       })
     });
@@ -78,7 +81,8 @@ export class ElariaMonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2)
         context.statGroups = Object.entries(ELARIA.statGroups).map(([group, label]) => ({
           label,
           stats: Object.entries(ELARIA.stats).filter(([, s]) => s.group === group)
-            .map(([key, s]) => ({ key, label: s.label, mod: system.stats[key].mod }))
+            .map(([key, s]) => ({ key, label: s.label, mod: system.stats[key].typed ?? system.stats[key].mod,
+              effects: system.stats[key].effects ?? 0 }))
         }));
         // Same tables as a character's: formula (from the modifiers) + bonus = total.
         context.substatGroups = ["defence", "combat"].map(group => ({
@@ -115,6 +119,9 @@ export class ElariaMonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2)
           canRoll: item.hasDamage || !!item.skillInfo,
           summary: String(item.system.details ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 180)
         }));
+        break;
+      case "status":
+        context.statusTab = await statusTabContext(actor, this);
         break;
       case "notes":
         context.descriptionHTML = await enrich(system.details.description, actor);

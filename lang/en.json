@@ -28,7 +28,8 @@
       "masteries": "Masteries",
       "inventory": "Inventory",
       "bio": "Bio",
-      "crafting": "Crafting"
+      "crafting": "Crafting",
+      "status": "Status"
     },
     "Stat": {
       "str": "Strength",
@@ -521,8 +522,10 @@
       "bonus": "Add to roll",
       "bonusHint": "e.g. 2, 1d4+1 or 2d6 Fire 4 Wind",
       "badBonus": "That isn't a number or dice formula (a name goes after its number, e.g. 2d6 Fire).",
-      "penalty": "Injury / exhaustion",
+      "penalty": "Penalty",
+      "penaltyHint": "Injuries and exhaustion, and status effects (Fear, custom statuses). Positive is taken off; negative is a bonus.",
       "penaltyShort": "penalty",
+      "statusBonusShort": "status bonus",
       "rollCrit": "Roll for crit",
       "rollCritHint": "Only damage rolls crit, so this is ticked for damage and off for checks and skill mods. Tick it for a damage roll typed in by hand.",
       "critSection": "Crit",
@@ -592,7 +595,8 @@
       "stats": "Stat block",
       "abilities": "Abilities",
       "notes": "Description & loot",
-      "token": "Token"
+      "token": "Token",
+      "status": "Status"
     },
     "Monster": {
       "gmOnly": "Only the GM can create monsters. Ask your GM to make one and give you ownership.",
@@ -1084,6 +1088,150 @@
       "noTargets": "Target the token(s) first (T key, or the targeting tool).",
       "applied": "Damage was already applied to {names}: undo it before changing that target.",
       "countDiffers": "You have {n} targets; the card has {slots}. They were matched in order."
+    },
+    "Status": {
+      "title": "Status effects",
+      "add": "Add status",
+      "addTitle": "Add a status: {name}",
+      "search": "Search statuses…",
+      "addStacks": "Stacks / tier to add",
+      "custom": "Custom status…",
+      "addCustom": "Add custom status",
+      "customName": "Custom status",
+      "customTag": "custom",
+      "none": "No status effects.",
+      "others": "Other effects",
+      "tabHint": "Statuses from the token menu (right-click a token) show here too. Durations count down on this unit's own turns in combat; stacks that decay lose them at the end of its turns. Click a status's name to show its rules.",
+      "fromStatuses": "From status effects",
+      "already": "{actor} already has {name} (it doesn't stack).",
+      "ended": "<b>{name}</b> ended.",
+      "decayed": "<b>{name}</b> {from} → {to}.",
+      "noteTitle": "<b>{name}</b>: status effects",
+      "silencedWarn": "{name} is Silenced: {item} needs mana.",
+      "temp": "temp",
+      "edit": "Edit",
+      "remove": "Remove",
+      "toggleHint": "Switch on / off (an off status changes nothing but stays on the list)",
+      "stackUp": "One more",
+      "stackDown": "One less (removed at 0)",
+      "decayNote": "Loses {n} at the end of each of its turns.",
+      "noStacks": "This status doesn't stack.",
+      "editTitle": "{name}: {actor}",
+      "newTitle": "New custom status: {actor}",
+      "save": "Save",
+      "create": "Add status",
+      "needName": "Give the status a name.",
+      "pickIcon": "Choose an icon",
+      "addModifier": "Add a modifier",
+      "removeModifier": "Remove this modifier",
+      "modifiersHint": "Each modifier adds to (or, with a negative number, takes from) one number on the sheet while the status is on. \"Per stack\" multiplies it by the stacks.",
+      "extraModifiersHint": "Extra modifiers on top of what this status does by its rules.",
+      "grantsLocked": "Temporary points are given when the status is applied; they can't be changed afterwards.",
+      "auto": {
+        "partial": "partly automated",
+        "reminder": "reminder only",
+        "no": "not automated yet"
+      },
+      "stackLabel": {
+        "stack": "Stack",
+        "stacks": "Stacks",
+        "tier": "Tier",
+        "tiers": "Tiers",
+        "stage": "Stage",
+        "stages": "Stages"
+      },
+      "duration": {
+        "permanent": "Until removed",
+        "turns": "Turns (this unit's)",
+        "rounds": "Rounds",
+        "combat": "Until the combat ends",
+        "rest": "Until a long rest"
+      },
+      "tick": {
+        "end": "End of its turn",
+        "start": "Start of its turn",
+        "endShort": "ends at the end of its turn",
+        "startShort": "ends at the start of its turn"
+      },
+      "left": {
+        "turn": "{n} turn left",
+        "turns": "{n} turns left",
+        "round": "{n} round left",
+        "rounds": "{n} rounds left"
+      },
+      "group": {
+        "rolls": "Rolls",
+        "stats": "Stat modifiers",
+        "resources": "Maximum HP / MP / FTG",
+        "mastery": "Masteries",
+        "dots": "Damage over time and stacking",
+        "effects": "Status effects"
+      },
+      "target": {
+        "rolls": {
+          "all": "All rolls",
+          "check": "Checks and skill mods",
+          "skill": "Skill mod rolls",
+          "damage": "Damage rolls",
+          "initiative": "Initiative"
+        },
+        "max": "Max {res}",
+        "output": "Maximum output",
+        "categoryCap": "Category cap"
+      },
+      "summary": {
+        "immobilized": "Movement 0",
+        "prone": "Movement ¼"
+      },
+      "section": {
+        "stacks": "Stacks",
+        "duration": "Duration",
+        "modifiers": "Modifiers",
+        "grants": "Temporary points when applied"
+      },
+      "field": {
+        "name": "Name",
+        "namePlaceholder": "e.g. Blessed, Weakened, Battle Trance",
+        "showOnToken": "Show its icon on the token",
+        "description": "Description",
+        "descriptionPlaceholder": "What it does (shown on the Status tab and in chat)",
+        "maxStacks": "Max stacks",
+        "maxStacksHint": "1 = doesn't stack, 0 = no limit",
+        "stackLabel": "Called",
+        "stacks": "Stacks now",
+        "decay": "Lost per turn",
+        "decayHint": "Stacks lost at the end of each of the unit's turns (0 = none). At 0 stacks it ends.",
+        "duration": "Lasts",
+        "durationValue": "How many",
+        "tick": "Counts down at",
+        "tickHint": "A status put on during the unit's own turn doesn't count that turn.",
+        "valueHint": "Positive adds, negative takes off. Resistances are in %.",
+        "perStack": "per stack",
+        "perStackHint": "Multiply by the number of stacks",
+        "loseOnEnd": "Leftover temporary points are lost when it ends",
+        "notes": "Notes",
+        "notesPlaceholder": "e.g. applied by Frost Nova, Steadfast DC 14 to resist"
+      },
+      "name": {
+        "bleed": "Bleed",
+        "rupture": "Rupture",
+        "burn": "Burn",
+        "scorch": "Scorch",
+        "chill": "Chill",
+        "frozen": "Frozen",
+        "poison": "Poison",
+        "toxins": "Toxins",
+        "regen": "Regen",
+        "blinded": "Blind",
+        "drunk": "Drunkenness",
+        "immobilized": "Immobilized",
+        "restrained": "Restrained",
+        "silenced": "Silenced",
+        "knockdown": "Knockdown",
+        "soulBurn": "Soul Burn",
+        "fear": "Fear",
+        "stun": "Stun"
+      }
     }
   }
 }

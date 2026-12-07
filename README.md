@@ -170,6 +170,24 @@ GMs get two buttons at the top of the **Actors** tab:
 
 **Monster sheet:** the Type box suggests Mob / Minion / Elite / Boss, and the GM sees a power guide under the header from the Notes tab (e.g. *Power 4 is built for party level 7–9: players have 34–49 HP, deal 15–25 (4–6d6), AR/MAR 1–8; highest monster mod about 8*).
 
+## Status effects
+
+Statuses are Foundry Active Effects, so they show as icons on tokens and can be toggled from the token's right-click menu. Elaria's statuses **replace Foundry's** there (Defeated, Unconscious and Invisible are kept). Every character has a **Status** tab after Bio, and every monster one after Notes.
+
+- **Status tab:** each status with its icon, how long it has left, its stacks / tier / stage (− and + to change them; 0 removes it) and what it changes right now (e.g. *Fin −2, Speechcraft −1*). Click its name for the full rules. Buttons post it to chat, switch it off (it stays listed but changes nothing), edit it or remove it. Other Active Effects (from modules, macros …) are listed underneath. Anything a status changes shows as a small number beside that total on the sheet.
+- **Add status** lists the statuses from the rules, each with its rules text, and how far it's automated: nothing (done), *partly automated*, *reminder only*, or a small red *not automated yet*. Not-yet-automated statuses can still be added: their stacks and duration are tracked and their rules are shown. Set how many stacks / which tier to add at the top. A rules status the unit already has gains stacks instead (up to its maximum).
+- **Automated now:** Chill (−2 Mv per stack, max 3, loses 1 at the end of each turn), Drunkenness stages 1–4 (Fin, Speechcraft, Demeanor), Blind (−1 Awareness), Fear (tiers 1–3, −1 / −2 on all rolls, drops a tier each turn), Immobilized (Mv 0), Knockdown (¼ Mv), Silenced (using a skill that costs MP warns). Stun, Restrained, Immobilized, Knockdown, Blind and Fear post a reminder at the start of the unit's turn. Not automated yet: Bleed, Rupture, Burn, Scorch, Frozen, Poison, Toxins, Regen, Soul Burn (damage over time and their conversions are the next phase).
+- **Custom status…** (in Add status) opens the status editor:
+  - name, icon, description, and whether its icon shows on the token;
+  - stacks: maximum (1 = doesn't stack, 0 = no limit), what they're called (stack / tier / stage), how many now, and how many it loses at the end of each turn;
+  - duration: until removed, a number of the unit's **turns** (counted at the start or the end of its turn), a number of **rounds**, **until the combat ends**, or **until a long rest**;
+  - **modifiers**, as many as you like: each adds to (or with a negative number, takes from) one number, optionally **per stack**. Targets: all rolls, checks and skill mods, skill mod rolls only, damage rolls, initiative; any stat modifier; NAR, NMAR, AAR, AR, MAR; crit chance, crit damage, movement, reactions, passive awareness, life point max; equip load, bag slots; max HP / MP / FTG; any elemental or form resistance (%); maximum mastery output and category cap (some only exist on characters);
+  - **temporary HP / MP / FTG** given when it's applied, and whether what's left of them is lost when it ends.
+  Rules statuses use the same editor for their stacks, duration, notes and extra modifiers.
+- **Rolls:** roll modifiers from statuses go into the roll window's *Penalty* (renamed from Injury / exhaustion): positive is taken off, negative is a bonus. Checks and skill mods also keep the injury / exhaustion penalty; damage rolls only get status modifiers.
+- **Durations** count down on the unit's **own** turn in combat (with action windows, when it acts in a window; with Foundry's normal initiative, on its turn). A status put on during the unit's own turn doesn't count that turn. Rounds count at the end of each round; *until the combat ends* statuses go when the combat is deleted; *until a long rest* statuses go with GM Tools' long rest. Each unit's changes are one chat card per turn (whispered to the GM for monsters).
+- **Tokens** show a number on the icon of a status with more than one stack.
+
 ## Light and dark
 
 Elaria follows Foundry's colour scheme (**Game Settings → Interface Settings → Theme and Color Scheme**). Sheets, item windows, the roll window, dialogs, GM Tools and the Turn panel take the **Applications** scheme; chat cards take the **Interface** scheme of the chat they're in. Dark keeps the same layout with a true dark palette: near-black slate with a slight blue-violet cast and a soft violet accent. All of Elaria's colours are CSS variables at the top of `styles/elaria.css` (`:root, .theme-light` for light, `.theme-dark` for dark), so they can be tuned in one place.

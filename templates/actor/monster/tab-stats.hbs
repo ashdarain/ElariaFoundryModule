@@ -11,7 +11,7 @@
       {{#each stats}}
       <div class="m-stat-row">
         <a class="stat-roll" data-action="rollStat" data-stat="{{key}}" data-tooltip="ELARIA.Stats.rollName">{{localize label}}</a>
-        <input type="number" name="system.stats.{{key}}.mod" value="{{mod}}" step="1" data-tooltip="ELARIA.Monster.modHint">
+        <input type="number" name="system.stats.{{key}}.mod" value="{{mod}}" step="1" data-tooltip="ELARIA.Monster.modHint">{{#if effects}}<sup class="fx" data-tooltip="ELARIA.Status.fromStatuses">{{numberFormat effects sign=true}}</sup>{{/if}}
         <a class="roll-mod" data-action="rollStat" data-stat="{{key}}" data-tooltip="ELARIA.Stats.rollName"><i class="fa-solid fa-dice"></i></a>
       </div>
       {{/each}}
@@ -36,7 +36,7 @@
           <td class="label" {{#if hint}}data-tooltip="{{hint}}"{{/if}}>{{localize label}}</td>
           <td class="base">{{base}}</td>
           <td class="bonus"><input type="number" name="system.bonuses.{{key}}" value="{{bonus}}" step="1"></td>
-          <td class="total">{{total}}{{suffix}}</td>
+          <td class="total">{{total}}{{suffix}}{{#if effects}}<sup class="fx" data-tooltip="ELARIA.Status.fromStatuses">{{numberFormat effects sign=true}}</sup>{{/if}}</td>
         </tr>
         {{/each}}
       </tbody>

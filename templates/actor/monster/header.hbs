@@ -32,7 +32,7 @@
         <span class="resource-label">{{localize label}}</span>
         <input type="number" name="system.resources.{{key}}.value" value="{{value}}" min="0" step="1">
         <span class="of">/</span>
-        <input class="max" type="number" name="system.resources.{{key}}.max" value="{{max}}" min="0" step="1" data-tooltip="ELARIA.Monster.max">
+        <input class="max" type="number" name="system.resources.{{key}}.max" value="{{typedMax}}" min="0" step="1" data-tooltip="ELARIA.Monster.max">{{#if effects}}<sup class="fx" data-tooltip="ELARIA.Status.fromStatuses">{{numberFormat effects sign=true}}</sup>{{/if}}
         <div class="bar"><div class="fill" style="width: {{pct}}%"></div></div>
       </div>
       {{/each}}

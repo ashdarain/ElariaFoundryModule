@@ -1,3 +1,4 @@
+import { longRestStatuses } from "../status/status.mjs";
 import { ELARIA } from "../config.mjs";
 import { addGearToActor, addMasteriesToActor } from "../helpers/masteries.mjs";
 import { materialLabel } from "../helpers/crafting.mjs";
@@ -547,7 +548,9 @@ export class ElariaGMTools extends HandlebarsApplicationMixin(ApplicationV2) {
           update["system.conditions.burst.value"] = 0;
           update["system.conditions.burst.usedToday"] = false;
           await a.update(update);
-          lines.push(a.name);
+          // Statuses that last until a long rest end.
+          const gone = await longRestStatuses(a);
+          lines.push(gone.length ? `${a.name} (${gone.join(", ")})` : a.name);
           break;
         }
         case "exhaustion": {

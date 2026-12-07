@@ -2,6 +2,7 @@ import { ELARIA } from "../config.mjs";
 import * as R from "../rules.mjs";
 import { hasJackOfAllTrades, JOAT_SOURCES } from "./item-mastery.mjs";
 import { findHeritage, findRace, heritageMods } from "../helpers/ancestry.mjs";
+import { emptyFx, movementAfterStatuses } from "../status/definitions.mjs";
 
 const f = foundry.data.fields;
 
@@ -119,6 +120,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     for (const stat of Object.values(this.stats)) stat.effectBonus = 0;
     // Targets for Active Effects (kept apart from the stored manual bonuses so effects never get saved into them).
     this.effectBonuses = { reacts: 0, mv: 0, categoryCap: 0, output: 0 };
+    // Status effects add to these (Active Effect changes on system.fx.*; see module/status).
+    this.fx = emptyFx();
   }
 
   prepareDerivedData() {
@@ -133,7 +136,9 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     // Stats (CS G46 / I46)
     let assigned = 0;
     const cap = R.perStatPointCap(lvl);
+    const fx = this.fx ?? emptyFx();
     for (const [key, stat] of Object.entries(this.stats)) {
+      stat.effectBonus += fx.stats[key] ?? 0;      // statuses count as effects
       stat.base = lvl;
       stat.total = R.statTotal(lvl, stat.points, stat.scaling, this.scalingEnabled);
       stat.heritage = hm.stats[key] ?? 0;
@@ -153,7 +158,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     const sub = {};
     const put = (key, base, extra = 0) => {
       const heritage = hm.derived[key] ?? 0;
-      return (sub[key] = { base, bonus: b[key] ?? 0, heritage, total: base + (b[key] ?? 0) + extra + heritage });
+      const effects = fx.sub[key] ?? 0;
+      return (sub[key] = { base, bonus: b[key] ?? 0, heritage, effects, total: base + (b[key] ?? 0) + extra + heritage + effects });
     };
     put("nar", m.stf);
     put("nmar", m.wis);
@@ -166,6 +172,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     put("critChance", R.critChance(m.lck));
     put("critDamage", R.critDamage(m.ins));
     put("mv", R.movement(m.fin), eff.mv);
+    sub.mv.total = movementAfterStatuses(sub.mv.total, fx);
     put("reacts", R.reactsPerRound(m.awa), eff.reacts);
     put("passiveAwareness", R.passiveAwareness(m.awa));
     put("lifePointsMax", R.lifePointsMax(m.con));
@@ -181,7 +188,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       const r = this.resources[key];
       r.formulaMax = formulaMax[key];
       r.heritage = hm.resources[key] ?? 0;
-      r.max = Math.max(0, formulaMax[key] + (r.maxBonus ?? 0) + r.heritage);
+      r.effects = fx.max[key] ?? 0;
+      r.max = Math.max(0, formulaMax[key] + (r.maxBonus ?? 0) + r.heritage + r.effects);
     }
     this.resources.lifePoints.max = Math.max(0, sub.lifePointsMax.total);
     // Total coin value in silver, rounded to the smallest coin (ironne = 0.01 sp).
@@ -208,7 +216,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     const formBase = R.formResistances(this.identity.form);
     this.resistanceTotals = Object.fromEntries(Object.entries(this.resistances).map(([k, bonus]) => {
       const base = formBase[k] ?? 0;
-      return [k, { base, bonus, total: base + bonus }];
+      const effects = fx.res[k] ?? 0;
+      return [k, { base, bonus, effects, total: base + bonus + effects }];
     }));
 
     // Burst gauge maximum from mood. Unknown moods (e.g. old free-text values) count as Normal.
@@ -216,10 +225,15 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     if (!(burst.mood in ELARIA.moods)) burst.mood = ELARIA.defaultMood;
     burst.max = ELARIA.moods[burst.mood];
 
-    // Roll penalties (M: injuries, exhaustion)
+    // Roll penalties (M: injuries, exhaustion), less any roll bonus from statuses (a negative penalty adds).
+    //   check: stat checks and skill mods; skill: skill mods (check + the skill-only part); damage: damage rolls.
+    const rolls = fx.rolls;
+    const check = this.conditions.injuries + (exh >= 4 ? 2 : 0) - (rolls.all + rolls.check);
     this.penalties = {
-      check: this.conditions.injuries + (exh >= 4 ? 2 : 0),
-      initiative: exh >= 1 ? 2 : 0
+      check,
+      skill: check - rolls.skill,
+      damage: -(rolls.all + rolls.damage),
+      initiative: (exh >= 1 ? 2 : 0) - (rolls.all + rolls.initiative)
     };
 
     // Elements and mastery sources (CS B70–B79, A7, A18, A20)
@@ -236,7 +250,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
 
   /** Category totals and Maximum Output from equipped mastery items (CS E69–J83, J66). */
   #prepareMasteries(lvl, plusOutput) {
-    const capBase = ELARIA.baseCategoryCap + this.effectBonuses.categoryCap;
+    const capBase = ELARIA.baseCategoryCap + this.effectBonuses.categoryCap + (this.fx?.mastery.categoryCap ?? 0);
     const categories = Object.fromEntries(Object.keys(ELARIA.masteryCategories)
       .map(k => [k, { cap: capBase, used: 0, over: false }]));
     let used = 0;
@@ -249,7 +263,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       used += value;
     }
     for (const c of Object.values(categories)) c.over = c.used > c.cap;
-    const max = R.maxOutput(lvl, plusOutput) + this.effectBonuses.output;
+    const max = R.maxOutput(lvl, plusOutput) + this.effectBonuses.output + (this.fx?.mastery.output ?? 0);
     return { categories, output: { used, max, over: used > max }, joat: this.#prepareJoat(lvl) };
   }
 

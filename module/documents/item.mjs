@@ -5,7 +5,8 @@ import { itemDamageProfile } from "../combat/damage.mjs";
 import { itemTypesFor } from "../apps/compendium-types.mjs";
 import { readSkillMod, skillRollPreset } from "../dice/skill.mjs";
 import { parseDamageText } from "../dice/formula.mjs";
-import { spendItemCosts, spentHTML } from "../combat/costs.mjs";
+import { spendItemCosts, spentHTML, itemCosts } from "../combat/costs.mjs";
+import { warnIfSilenced } from "../status/status.mjs";
 
 /**
  * Item types that can be "used" (skill mod → damage → chat): character masteries, monster abilities and gear
@@ -101,7 +102,8 @@ export class ElariaItem extends Item {
     const hits = read.dice ? read.hits : (/^\d+$/.test(String(d.hits ?? "")) ? Number(d.hits) : 1);
     // Flat numbers and extra dice in the formula are part of every hit on every target.
     return { actor: actor ?? null, dice: dice || "3d6", stat, bonus: read.bonus, bonusPerHit: !!read.bonus,
-      label: this.name, note, img: this.img, penalty: 0,
+      // Damage rolls take no injury penalty, only status roll modifiers (Fear, custom statuses).
+      label: this.name, note, img: this.img, penalty: (actor ?? this.actor)?.system.penalties?.damage ?? 0,
       hits, aoe: this.isAoe, targets, damage: itemDamageProfile(this, actor ?? this.actor) };
   }
 
@@ -124,6 +126,8 @@ export class ElariaItem extends Item {
   async use({ skipSkill = false, normal = false, targets = null, messageId = "" } = {}) {
     const actor = this.actor ?? defaultRollActor();
     const L = k => game.i18n.localize(k);
+    // Silenced: skills that need mana give a warning (once per use, not on the follow-up steps).
+    if (!skipSkill && !messageId) warnIfSilenced(actor, this, itemCosts(this).mp);
 
     // Reaction masteries (rxn): ask whether to roll the reaction first or use it normally.
     if (this.isUsable && this.system.isReaction && !normal && !skipSkill) {

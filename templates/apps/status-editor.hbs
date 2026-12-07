@@ -1,0 +1,92 @@
+<div class="status-editor-body">
+  {{#if custom}}
+  <div class="se-head">
+    <a class="se-icon" data-action="pickIcon" data-tooltip="ELARIA.Status.pickIcon"><img src="{{st.img}}" alt=""></a>
+    <input type="hidden" name="img" value="{{st.img}}">
+    <div class="se-name">
+      <label><span>{{localize "ELARIA.Status.field.name"}}</span>
+        <input type="text" name="name" value="{{st.name}}" placeholder="{{localize 'ELARIA.Status.field.namePlaceholder'}}" required></label>
+      <label class="checkbox"><input type="checkbox" name="showOnToken" {{checked st.showOnToken}}> {{localize "ELARIA.Status.field.showOnToken"}}</label>
+    </div>
+  </div>
+  <label class="se-block"><span>{{localize "ELARIA.Status.field.description"}}</span>
+    <textarea name="description" rows="3" placeholder="{{localize 'ELARIA.Status.field.descriptionPlaceholder'}}">{{st.description}}</textarea></label>
+  {{else}}
+  <div class="se-head">
+    <img class="se-icon" src="{{st.img}}" alt="">
+    <div class="se-name"><h3>{{st.name}}</h3><p class="rules">{{rules}}</p></div>
+  </div>
+  {{/if}}
+
+  <fieldset>
+    <legend>{{localize "ELARIA.Status.section.stacks"}}</legend>
+    {{#if custom}}
+    <div class="se-row">
+      <label data-tooltip="ELARIA.Status.field.maxStacksHint"><span>{{localize "ELARIA.Status.field.maxStacks"}}</span>
+        <input type="number" name="maxStacks" value="{{st.maxStacks}}" min="0" step="1"></label>
+      <label><span>{{localize "ELARIA.Status.field.stackLabel"}}</span>
+        <select name="stackLabel">{{selectOptions stackLabels selected=st.stackLabel}}</select></label>
+      <label><span>{{localize "ELARIA.Status.field.stacks"}}</span>
+        <input type="number" name="stacks" value="{{st.stacks}}" min="1" step="1"></label>
+      <label data-tooltip="ELARIA.Status.field.decayHint"><span>{{localize "ELARIA.Status.field.decay"}}</span>
+        <input type="number" name="decay" value="{{st.decay}}" min="0" step="1"></label>
+    </div>
+    {{else}}{{#if stacking}}
+    <div class="se-row">
+      <label><span>{{localize "ELARIA.Status.field.stacks"}}{{#if maxStacksFixed}} (≤ {{maxStacksFixed}}){{/if}}</span>
+        <input type="number" name="stacks" value="{{st.stacks}}" min="1" {{#if maxStacksFixed}}max="{{maxStacksFixed}}"{{/if}} step="1"></label>
+    </div>
+    {{else}}<p class="hint">{{localize "ELARIA.Status.noStacks"}}</p>{{/if}}{{/if}}
+  </fieldset>
+
+  <fieldset>
+    <legend>{{localize "ELARIA.Status.section.duration"}}</legend>
+    <div class="se-row">
+      <label><span>{{localize "ELARIA.Status.field.duration"}}</span>
+        <select name="duration.mode">{{selectOptions durationModes selected=st.duration.mode}}</select></label>
+      {{#if showValue}}
+      <label><span>{{localize "ELARIA.Status.field.durationValue"}}</span>
+        <input type="number" name="duration.value" value="{{st.duration.value}}" min="1" step="1"></label>
+      {{/if}}
+      {{#if showTick}}
+      <label data-tooltip="ELARIA.Status.field.tickHint"><span>{{localize "ELARIA.Status.field.tick"}}</span>
+        <select name="duration.tick">{{selectOptions tickWhen selected=st.duration.tick}}</select></label>
+      {{/if}}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{localize "ELARIA.Status.section.modifiers"}}</legend>
+    <p class="hint">{{#if custom}}{{localize "ELARIA.Status.modifiersHint"}}{{else}}{{localize "ELARIA.Status.extraModifiersHint"}}{{/if}}</p>
+    <div class="se-mods">
+      {{#each modifiers}}
+      <div class="se-mod">
+        <select name="mod.{{index}}.key">
+          {{#each groups}}<optgroup label="{{label}}">{{#each options}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</optgroup>{{/each}}
+        </select>
+        <input type="number" name="mod.{{index}}.value" value="{{value}}" step="1" data-tooltip="ELARIA.Status.field.valueHint">
+        <label class="checkbox" data-tooltip="ELARIA.Status.field.perStackHint"><input type="checkbox" name="mod.{{index}}.perStack" {{checked perStack}}> {{localize "ELARIA.Status.field.perStack"}}</label>
+        <a class="remove" data-action="removeModifier" data-index="{{index}}" data-tooltip="ELARIA.Status.removeModifier"><i class="fa-solid fa-trash"></i></a>
+      </div>
+      {{/each}}
+    </div>
+    <button type="button" class="add-mod" data-action="addModifier"><i class="fa-solid fa-plus"></i> {{localize "ELARIA.Status.addModifier"}}</button>
+  </fieldset>
+
+  {{#if custom}}
+  <fieldset>
+    <legend>{{localize "ELARIA.Status.section.grants"}}</legend>
+    {{#if grantsLocked}}<p class="hint">{{localize "ELARIA.Status.grantsLocked"}}</p>{{/if}}
+    <div class="se-row">
+      {{#each grantList}}
+      <label><span>{{localize "ELARIA.Status.temp"}} {{label}}</span>
+        <input type="number" name="grants.{{key}}" value="{{value}}" min="0" step="1" {{#if ../grantsLocked}}disabled{{/if}}></label>
+      {{/each}}
+    </div>
+    <label class="checkbox"><input type="checkbox" name="grants.loseOnEnd" {{checked loseOnEnd}} {{#if grantsLocked}}disabled{{/if}}> {{localize "ELARIA.Status.field.loseOnEnd"}}</label>
+  </fieldset>
+  {{/if}}
+
+  <label class="se-block"><span>{{localize "ELARIA.Status.field.notes"}}</span>
+    <input type="text" name="notes" value="{{st.notes}}" placeholder="{{localize 'ELARIA.Status.field.notesPlaceholder'}}"></label>
+</div>

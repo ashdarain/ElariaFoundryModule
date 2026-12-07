@@ -1,0 +1,71 @@
+<section class="tab status-tab {{tab.cssClass}}" data-group="primary" data-tab="status">
+  <div class="status-head">
+    <h3>{{localize "ELARIA.Status.title"}}</h3>
+    {{#if statusTab.canEdit}}
+    <button type="button" class="add-status" data-action="addCustomStatus"><i class="fa-solid fa-sliders"></i> {{localize "ELARIA.Status.addCustom"}}</button>
+    <button type="button" class="add-status" data-action="addStatus"><i class="fa-solid fa-plus"></i> {{localize "ELARIA.Status.add"}}</button>
+    {{/if}}
+  </div>
+
+  {{#if statusTab.statuses.length}}
+  <ol class="status-list">
+    {{#each statusTab.statuses}}
+    <li class="status-item {{#if disabled}}disabled{{/if}}" data-effect-id="{{id}}">
+      <img class="status-img" src="{{img}}" alt="" data-action="toggleStatusRules">
+      <div class="status-main">
+        <div class="status-line">
+          <a class="status-name" data-action="toggleStatusRules">{{name}}</a>
+          {{#if auto}}<span class="auto {{auto.cls}}" {{#if pending}}data-tooltip="{{pending}}"{{/if}}>{{auto.label}}</span>{{/if}}
+          {{#if custom}}<span class="auto custom">{{localize "ELARIA.Status.customTag"}}</span>{{/if}}
+          <span class="status-duration"><i class="fa-regular fa-clock"></i> {{durationText}}</span>
+        </div>
+        {{#if summary.length}}<div class="status-summary">{{#each summary}}<span class="chip">{{this}}</span>{{/each}}</div>{{/if}}
+        {{#if grants}}<div class="status-summary"><span class="chip grant">{{grants}}</span></div>{{/if}}
+        <div class="status-rules">
+          {{#if custom}}{{{descriptionHTML}}}{{else}}<p>{{rules}}</p>{{#if pending}}<p class="pending"><i class="fa-solid fa-triangle-exclamation"></i> {{pending}}</p>{{/if}}{{/if}}
+          {{#if decay}}<p class="hint">{{localize "ELARIA.Status.decayNote" n=decay}}</p>{{/if}}
+          {{#if notes}}<p class="notes">{{notes}}</p>{{/if}}
+        </div>
+      </div>
+      {{#if stacking}}
+      <div class="status-stacks">
+        {{#if ../statusTab.canEdit}}<a data-action="stackDown" data-tooltip="ELARIA.Status.stackDown"><i class="fa-solid fa-minus"></i></a>{{/if}}
+        <span>{{stackText}}</span>
+        {{#if ../statusTab.canEdit}}{{#if canAdd}}<a data-action="stackUp" data-tooltip="ELARIA.Status.stackUp"><i class="fa-solid fa-plus"></i></a>{{/if}}{{/if}}
+      </div>
+      {{/if}}
+      <div class="status-controls">
+        <a data-action="postStatus" data-tooltip="ELARIA.Mastery.postHint"><i class="fa-solid fa-comment"></i></a>
+        {{#if ../statusTab.canEdit}}
+        <a data-action="toggleStatus" data-tooltip="ELARIA.Status.toggleHint"><i class="fa-solid {{#if disabled}}fa-toggle-off{{else}}fa-toggle-on{{/if}}"></i></a>
+        <a data-action="editStatus" data-tooltip="ELARIA.Status.edit"><i class="fa-solid fa-pen-to-square"></i></a>
+        <a data-action="removeStatus" data-tooltip="ELARIA.Status.remove"><i class="fa-solid fa-trash"></i></a>
+        {{/if}}
+      </div>
+    </li>
+    {{/each}}
+  </ol>
+  {{else}}
+  <p class="hint empty">{{localize "ELARIA.Status.none"}}</p>
+  {{/if}}
+
+  {{#if statusTab.others.length}}
+  <h4 class="others-head">{{localize "ELARIA.Status.others"}}</h4>
+  <ol class="status-list others">
+    {{#each statusTab.others}}
+    <li class="status-item {{#if disabled}}disabled{{/if}}" data-effect-id="{{id}}">
+      <img class="status-img" src="{{img}}" alt="">
+      <div class="status-main"><span class="status-name">{{name}}</span></div>
+      {{#if ../statusTab.canEdit}}
+      <div class="status-controls">
+        <a data-action="toggleStatus" data-tooltip="ELARIA.Status.toggleHint"><i class="fa-solid {{#if disabled}}fa-toggle-off{{else}}fa-toggle-on{{/if}}"></i></a>
+        <a data-action="removeStatus" data-tooltip="ELARIA.Status.remove"><i class="fa-solid fa-trash"></i></a>
+      </div>
+      {{/if}}
+    </li>
+    {{/each}}
+  </ol>
+  {{/if}}
+
+  <p class="hint">{{localize "ELARIA.Status.tabHint"}}</p>
+</section>

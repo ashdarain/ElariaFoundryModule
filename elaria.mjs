@@ -30,7 +30,10 @@ import { onHotbarDrop, useMastery, onItemChangedForMacros } from "./module/helpe
 import { onRenderChatMessage } from "./module/dice/chat-cards.mjs";
 import { onUpdateActorDamage } from "./module/dice/damage-card.mjs";
 import { onRenderCombatTracker, onUpdateCombat } from "./module/combat/reactions.mjs";
-import { ElariaCombat, initTurnOrder, registerTurnSettings, onUpdateCombatantWindows, onUnitChanged } from "./module/combat/turn-order.mjs";
+import { ElariaCombat, initTurnOrder, registerTurnSettings, onUpdateCombatantWindows, onUnitChanged, windowsEnabled } from "./module/combat/turn-order.mjs";
+import { ElariaStatusEditor } from "./module/status/status-editor.mjs";
+import { addStatus as addStatusFn } from "./module/status/status.mjs";
+import { registerStatusEffects, onStatusPreCreate, onStatusDeleted, endCombatStatuses, onCoreTurnChange } from "./module/status/status.mjs";
 import { decorateTracker } from "./module/combat/turn-tracker.mjs";
 import { ElariaTurnPanel, onWindowOpened } from "./module/apps/turn-panel.mjs";
 import { initReactButton } from "./module/combat/react-button.mjs";
@@ -42,7 +45,7 @@ Hooks.once("init", () => {
   console.log("Elaria | Initializing system");
 
   CONFIG.ELARIA = ELARIA;
-  game.elaria = { config: ELARIA, rules, DataImporter: ElariaDataImporter, RollDialog: ElariaRollDialog, ReactDialog: ElariaReactDialog, ReactionPicker: ElariaReactionPicker, GMTools: ElariaGMTools, MonsterImporter: ElariaMonsterImporter, MonsterBrowser: ElariaMonsterBrowser, rollReaction, roll3d6, rollDice, rollD20, useMastery };
+  game.elaria = { config: ELARIA, rules, DataImporter: ElariaDataImporter, RollDialog: ElariaRollDialog, ReactDialog: ElariaReactDialog, ReactionPicker: ElariaReactionPicker, GMTools: ElariaGMTools, MonsterImporter: ElariaMonsterImporter, MonsterBrowser: ElariaMonsterBrowser, StatusEditor: ElariaStatusEditor, addStatus: addStatusFn, rollReaction, roll3d6, rollDice, rollD20, useMastery };
 
   // GM importer: Google Sheet → world compendiums
   ElariaDataImporter.registerSettings();
@@ -107,6 +110,12 @@ Hooks.on("updateActor", onUpdateActorDamage);
 Hooks.on("renderCombatTracker", onRenderCombatTracker);
 // Action windows (Elaria 2.2 initiative): tracker, Turn panel, defeat / return, players' requests to the GM
 Hooks.once("init", () => registerTurnSettings());
+// Status effects: Elaria's replace Foundry's in the token menu; durations count down on the unit's own turns.
+Hooks.once("init", () => registerStatusEffects());
+Hooks.on("preCreateActiveEffect", onStatusPreCreate);
+Hooks.on("deleteActiveEffect", onStatusDeleted);
+Hooks.on("deleteCombat", endCombatStatuses);
+Hooks.on("combatTurnChange", (combat, prior, current) => onCoreTurnChange(combat, prior, current, windowsEnabled()));
 Hooks.on("renderCombatTracker", decorateTracker);
 Hooks.once("ready", () => initTurnOrder());
 Hooks.on("updateCombat", onWindowOpened);

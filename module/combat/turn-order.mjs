@@ -35,6 +35,7 @@
  * The whole thing can be turned off (world setting "Action windows"), giving Foundry's normal initiative.
  */
 
+import { tickStatuses, tickRounds } from "../status/status.mjs";
 const BaseCombat = foundry.documents?.Combat ?? globalThis.Combat;
 const SOCKET = "system.elaria";
 export const SETTING = "actionWindows";
@@ -246,7 +247,7 @@ export class ElariaCombat extends BaseCombat {
     }
     await this.update({ ...sideFlags("picker", picker), ...sideFlags("next", {}), ...sideFlags("nextBy", {}),
       "flags.elaria.history": [] });
-    await advance(this, { from: -1, round: 1, keepHistory: false });   // (history was just emptied)
+    await advance(this, { from: -1, round: 1, keepHistory: false, endTurn: false });   // (history was just emptied)
     return this;
   }
 
@@ -336,10 +337,14 @@ export function advance(combat, options = {}) {
   return serial(() => advanceNow(combat, options));
 }
 
-async function advanceNow(combat, { from = combat.turn ?? -1, round = combat.round || 1, keepHistory = true } = {}) {
+async function advanceNow(combat, { from = combat.turn ?? -1, round = combat.round || 1, keepHistory = true,
+  endTurn = true } = {}) {
   {
     if (!game.user.isGM) return;
     const entry = historyEntry(combat);
+    // The unit whose turn is ending (not when combat starts, or after a delay: that unit hasn't acted).
+    const ending = endTurn ? combat.combatant : null;
+    const endingKey = flagsOf(combat).windowKey ?? "";
     await applyRemovals(combat);
     const turns = snapshot(combat);
     const state = windowState(combat);
@@ -353,6 +358,8 @@ async function advanceNow(combat, { from = combat.turn ?? -1, round = combat.rou
       actorId === window.id ? [] : swapUpdates(turns, actorId, window.id),
       [{ _id: actorId, "flags.elaria.acted": found.round }]
     );
+    // Statuses: the ending turn counts down first (before the window key changes).
+    if (ending) await tickStatuses(ending, "end", endingKey).catch(err => console.error("Elaria | statuses", err));
     await combat.updateEmbeddedDocuments("Combatant", updates, { combatTurn: index, turnEvents: false });
 
     const roundChange = found.round !== combat.round;
@@ -369,6 +376,12 @@ async function advanceNow(combat, { from = combat.turn ?? -1, round = combat.rou
       worldTime: { delta: roundChange ? CONFIG.time.roundTime : CONFIG.time.turnTime } };
     Hooks.callAll(roundChange ? "combatRound" : "combatTurn", combat, update, options);
     await combat.update(update, options);
+    // Statuses: rounds count down, then the new turn's reminders.
+    try {
+      if (roundChange) await tickRounds(combat);
+      const started = combat.combatants.get(actorId);
+      if (started) await tickStatuses(started, "start", update["flags.elaria.windowKey"]);
+    } catch (err) { console.error("Elaria | statuses", err); }
     for (const s of skipped) {
       await announce(combat, game.i18n.format("ELARIA.Turn.skipped", { side: sideLabel(s.side),
         init: turns[s.index].initiative }), s.side);
@@ -456,7 +469,7 @@ function doDelay(combat, afterId, nextPick) {
     await announce(combat, game.i18n.format("ELARIA.Turn.delayed", { name: esc(current.name), side: sideLabel(side),
       after: esc(windowName(combat, combat.combatants.get(afterId), { forPlayers: true })), init: after.initiative }), side);
     // The window that slid into this place opens now (its history entry is the delay's).
-    await advanceNow(combat, { from: t - 1, keepHistory: false });
+    await advanceNow(combat, { from: t - 1, keepHistory: false, endTurn: false });
   });
 }
 

@@ -222,7 +222,7 @@ export class ElariaRollDialog extends HandlebarsApplicationMixin(ApplicationV2) 
       if (bonusText && !v.bonusPerHit) parts.push(bonusText);
     }
     if (v.targets > 1) parts.push(`<small>· ${game.i18n.format(v.aoe ? "ELARIA.Dice.previewAoe" : "ELARIA.Dice.previewTargets", { n: v.targets })}</small>`);
-    if (v.penalty) parts.push(`− ${v.penalty} <small>${game.i18n.localize("ELARIA.Dice.penaltyShort")}</small>`);
+    if (v.penalty) parts.push(`${v.penalty > 0 ? "−" : "+"} ${Math.abs(v.penalty)} <small>${game.i18n.localize(v.penalty > 0 ? "ELARIA.Dice.penaltyShort" : "ELARIA.Dice.statusBonusShort")}</small>`);
     // The AoE / "each hit" options only matter with several targets / hits.
     this.element.querySelector(".aoe-option")?.classList.toggle("inactive", v.targets < 2);
     // "Each hit" matters with several hits, or several separate targets (else the bonus goes to one target).
