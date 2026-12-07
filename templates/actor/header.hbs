@@ -86,6 +86,8 @@
           <input type="checkbox" name="system.conditions.secondWindUsed" {{checked system.conditions.secondWindUsed}}>
           <span>{{localize "ELARIA.Condition.secondWindUsed"}}</span>
         </label>
+        {{#if editable}}<button type="button" class="second-wind" data-action="secondWind" data-tooltip="ELARIA.Condition.secondWindHint"
+          {{#if system.conditions.secondWindUsed}}disabled{{/if}}><i class="fa-solid fa-wind"></i> {{localize "ELARIA.Condition.secondWind"}}</button>{{/if}}
         {{#if editMode}}
         <label class="checkbox editing" data-tooltip="ELARIA.Cost.autoSpendHint">
           <input type="checkbox" name="system.autoSpend" {{checked system.autoSpend}}>

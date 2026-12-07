@@ -90,5 +90,57 @@ const left2 = Object.fromEntries(actor.effects.map(e => [e.id, statusInfo(e)]));
 check("start tick", left2.start?.duration.value === 1);
 check("fresh untouched at start", left2.fresh?.duration.value === 1);
 
+// Conversions: Bleed → Rupture, Burn → Scorch, Chill → Frozen, Burn / Chill cancel, Frozen + Burn → 3 Chill
+{
+  const { applyMechanical, statusHooks } = await import("../module/status/status.mjs");
+  const { dotParts } = await import("../module/status/dot.mjs");
+  let ruptures = 0;
+  statusHooks.rupture = (a, n) => { ruptures += n; };
+  let nextId = 1;
+  const unit = { name: "Kor", hasPlayerOwner: false, effects: [] };
+  unit.createEmbeddedDocuments = async (type, list) => list.map(d => {
+    const e = effect(`e${nextId++}`, d.flags.elaria.status);
+    e.name = d.name;
+    e.update = async u => { if ("flags.elaria.status.stacks" in u) e.flags.elaria.status.stacks = u["flags.elaria.status.stacks"]; };
+    e.delete = async () => { unit.effects = unit.effects.filter(x => x !== e); };
+    unit.effects.push(e);
+    return e;
+  });
+  unit.deleteEmbeddedDocuments = async (type, ids) => { unit.effects = unit.effects.filter(e => !ids.includes(e.id)); };
+  const stacksOf = k => unit.effects.find(e => e.flags.elaria.status.key === k)?.flags.elaria.status.stacks ?? 0;
+  await applyMechanical(unit, "bleed", 4);
+  check("bleed 4", stacksOf("bleed") === 4);
+  await applyMechanical(unit, "bleed", 3);
+  check("bleed 4+3 → rupture, bleed 1", ruptures === 1 && stacksOf("bleed") === 1, `${ruptures} ${stacksOf("bleed")}`);
+  await applyMechanical(unit, "burn", 4);
+  check("burn 4 → scorch 1, burn 0", stacksOf("burn") === 0 && stacksOf("scorch") === 1, `${stacksOf("burn")} ${stacksOf("scorch")}`);
+  await applyMechanical(unit, "burn", 2);
+  await applyMechanical(unit, "chill", 1);
+  check("chill cancels burn", stacksOf("burn") === 0 && stacksOf("chill") === 0);
+  await applyMechanical(unit, "chill", 5);
+  check("chill 5 → frozen, rest ignored", stacksOf("frozen") === 1 && stacksOf("chill") === 0, `${stacksOf("frozen")} ${stacksOf("chill")}`);
+  await applyMechanical(unit, "chill", 1);
+  check("frozen immune to chill", stacksOf("chill") === 0);
+  await applyMechanical(unit, "burn", 1);
+  check("burn thaws frozen into 3 chill", stacksOf("frozen") === 0 && stacksOf("chill") === 3 && stacksOf("burn") === 0);
+  await applyMechanical(unit, "rupture", 2);
+  check("rupture rolls straight away", ruptures === 3);
+
+  // What's rolled at the start of the turn (damage, poison, healing)
+  globalThis.Roll = { validate: f => /^[\dd+\s-]+$/.test(f) };
+  unit.effects = [];
+  await applyMechanical(unit, "bleed", 2);
+  await unit.createEmbeddedDocuments("ActiveEffect", [
+    { name: "Poison", flags: { elaria: { status: { key: "poison", stacks: 3 } } } },
+    { name: "Regen", flags: { elaria: { status: { key: "regen", stacks: 2 } } } },
+    { name: "Toxins", flags: { elaria: { status: { key: "toxins", stacks: 1, amount: "2d6+1" } } } },
+    { name: "Scorch", flags: { elaria: { status: { key: "scorch", stacks: 2 } } } }
+  ]);
+  await applyMechanical(unit, "burn", 1);
+  const parts = dotParts(unit).map(p => `${p.key}:${p.kind}:${p.formula}`);
+  check("dot parts", JSON.stringify(parts) === JSON.stringify(["bleed:damage:2d6", "burn:damage:1d6 + 2d6", "toxins:damage:2d6+1",
+    "poison:poison:3d6", "regen:heal:2d6"]), JSON.stringify(parts));
+}
+
 console.log(failed ? `${failed} check(s) failed` : "All status checks passed");
 process.exit(failed ? 1 : 0);

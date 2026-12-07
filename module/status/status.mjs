@@ -47,6 +47,7 @@ export function statusInfo(effect) {
     granted: s.granted ?? {},
     appliedKey: s.appliedKey ?? "",
     notes: s.notes ?? "",
+    amount: s.amount ?? def?.amount ?? "",
     auto: def?.auto ?? "yes",
     pending: def?.pending ?? "",
     rules: def?.rules ?? "",
@@ -138,6 +139,7 @@ export async function addStatus(actor, data) {
   const key = data.key ?? "custom";
   const def = MECHANICAL[key];
   const stacks = Math.max(1, Number(data.stacks) || 1);
+  if (CONVERTS[key] || key === "rupture" || key === "burn" || key === "chill") return applyMechanical(actor, key, stacks, data);
   if (def) {
     const existing = actorStatuses(actor).find(s => s.key === key);
     if (existing) {
@@ -155,6 +157,7 @@ export async function addStatus(actor, data) {
     grants: data.grants ?? {},
     notes: data.notes ?? "",
     ...(data.duration ? { duration: data.duration } : {}),
+    ...(data.amount ? { amount: data.amount } : {}),
     ...(def ? {} : { maxStacks: Number(data.maxStacks ?? 1), stackLabel: data.stackLabel ?? "stack" })
   });
   const effectData = {
@@ -165,12 +168,138 @@ export async function addStatus(actor, data) {
     changes: buildChanges({ key, stacks: flags.stacks, modifiers: flags.modifiers }),
     flags: { elaria: { status: flags } }
   };
-  const [effect] = await actor.createEmbeddedDocuments("ActiveEffect", [effectData]);
+  const [effect] = await actor.createEmbeddedDocuments("ActiveEffect", [effectData], { elariaStatus: true });
   if (effect) await giveGrants(actor, effect);
   return effect;
 }
 
 const capStacks = (max, n, stacking) => (!stacking ? 1 : max > 0 ? Math.min(max, n) : n);
+
+/**
+ * Stacking past the maximum turns into another status (Bleed → Rupture, Burn → Scorch, Chill → Frozen): a stack
+ * added at the maximum applies one of the other instead, and the stacks go back to 0.
+ */
+const CONVERTS = { bleed: "rupture", burn: "scorch", chill: "frozen" };
+
+/** Hooks other code can set (dot.mjs): rolling Rupture's damage straight away. */
+export const statusHooks = { rupture: null, tick: null };
+
+/**
+ * Adding Bleed, Burn, Chill or Rupture, with their rules:
+ *  - Burn and Chill can't both be on a unit: applying one removes the other instead of being applied.
+ *  - Burn on a Frozen unit thaws it into 3 Chill (the Burn isn't applied). Frozen units are immune to Chill.
+ *  - Past their maximum they convert (see CONVERTS); several stacks at once count one by one.
+ *  - Rupture isn't kept: it deals its damage straight away (statusHooks.rupture).
+ */
+export async function applyMechanical(actor, key, n, data = {}) {
+  const has = k => actorStatuses(actor).find(s => s.key === k);
+  const notes = [];
+  const say = (k, d = {}) => notes.push(game.i18n.format(`ELARIA.Status.rule.${k}`, { actor: actor.name, ...d }));
+  let result = null;
+  if (key === "rupture") {
+    say("rupture", { n });
+    await statusNote(actor, notes.map(t => `<li>${esc(t)}</li>`));
+    return statusHooks.rupture?.(actor, n) ?? null;
+  }
+  if (key === "burn" && has("frozen")) {
+    await removeStatus(has("frozen").effect);
+    await removeStatus(has("chill")?.effect);
+    result = await createPlain(actor, "chill", 3);
+    say("thawed");
+    await statusNote(actor, notes.map(t => `<li>${esc(t)}</li>`));
+    return result;
+  }
+  if (key === "chill" && has("frozen")) {
+    say("frozenImmune");
+    await statusNote(actor, notes.map(t => `<li>${esc(t)}</li>`));
+    return null;
+  }
+  const opposite = { burn: "chill", chill: "burn" }[key];
+  if (opposite && has(opposite)) {
+    const other = has(opposite);
+    await removeStatus(other.effect);
+    say("cancelled", { applied: L(`ELARIA.Status.name.${key}`), removed: other.name });
+    await statusNote(actor, notes.map(t => `<li>${esc(t)}</li>`));
+    return null;
+  }
+  const max = MECHANICAL[key].stacks?.max ?? 1;
+  const existing = has(key);
+  let cur = existing?.stacks ?? 0, converted = 0;
+  for (let i = 0; i < n; i++) {
+    if (key === "chill" && converted) break;           // frozen now: immune to the rest
+    if (cur < max) cur++;
+    else { converted++; cur = 0; }
+  }
+  if (existing) result = cur > 0 ? await setStacks(existing.effect, cur) : await removeStatus(existing.effect);
+  else if (cur > 0) result = await createPlain(actor, key, cur, data);
+  if (converted) {
+    const into = CONVERTS[key];
+    say("converted", { from: L(`ELARIA.Status.name.${key}`), into: L(`ELARIA.Status.name.${into}`), n: converted });
+    await statusNote(actor, notes.map(t => `<li>${esc(t)}</li>`));
+    if (into === "rupture") await statusHooks.rupture?.(actor, converted);
+    else {
+      const there = has(into);
+      if (there && there.stacking) await setStacks(there.effect, there.stacks + converted);
+      else if (!there) await createPlain(actor, into, converted);
+    }
+  }
+  return result;
+}
+
+/** Make a mechanical status straight away (no stacking rules). */
+async function createPlain(actor, key, stacks, data = {}) {
+  const def = MECHANICAL[key];
+  const flags = defaultFlags(key, {
+    stacks: capStacks(def.stacks?.max ?? 1, stacks, !!def.stacks),
+    notes: data.notes ?? "",
+    ...(data.duration ? { duration: data.duration } : {}),
+    ...(data.amount ? { amount: data.amount } : {})
+  });
+  const [effect] = await actor.createEmbeddedDocuments("ActiveEffect", [{
+    name: L(`ELARIA.Status.name.${key}`), img: statusImg(key), description: def.rules, statuses: [key],
+    changes: buildChanges({ key, stacks: flags.stacks, modifiers: [] }),
+    flags: { elaria: { status: flags } }
+  }], { elariaStatus: true });
+  return effect;
+}
+
+/** Cure (Bleed, Burn, Chill, Poison), High Cure (also Scorch and Frozen) or an antidote (Toxins). */
+export const CURES = {
+  cure: ["bleed", "burn", "chill", "poison"],
+  highCure: ["bleed", "burn", "chill", "poison", "scorch", "frozen"],
+  antidote: ["toxins"]
+};
+export async function cureStatuses(actor, kind) {
+  const keys = CURES[kind] ?? [];
+  const gone = actorStatuses(actor).filter(s => keys.includes(s.key));
+  if (!gone.length) {
+    ui.notifications.info(game.i18n.format("ELARIA.Status.cure.nothing", { actor: actor.name }));
+    return [];
+  }
+  await actor.deleteEmbeddedDocuments("ActiveEffect", gone.map(s => s.id));
+  await statusNote(actor, [`<li>${esc(game.i18n.format("ELARIA.Status.cure.done", {
+    cure: L(`ELARIA.Status.cure.${kind}`), names: gone.map(s => s.name).join(", ") }))}</li>`]);
+  return gone;
+}
+
+/** Healing from a card cures Bleed. */
+export async function healCuresBleed(actor) {
+  const bleed = actorStatuses(actor).find(s => s.key === "bleed");
+  if (!bleed) return;
+  await removeStatus(bleed.effect);
+  await statusNote(actor, [`<li>${esc(game.i18n.format("ELARIA.Status.rule.bleedHealed", { actor: actor.name }))}</li>`]);
+}
+
+/** Poison and Toxins end at 0 HP (updateActor, the GM's client). */
+export async function onHpZeroStatuses(actor, changes) {
+  if (!game.users.activeGM?.isSelf) return;
+  if (foundry.utils.getProperty(changes, "system.resources.hp.value") === undefined) return;
+  if ((Number(actor.system.resources?.hp?.value) || 0) > 0) return;
+  const gone = actorStatuses(actor).filter(s => s.key === "poison" || s.key === "toxins");
+  if (!gone.length) return;
+  await actor.deleteEmbeddedDocuments("ActiveEffect", gone.map(s => s.id));
+  await statusNote(actor, gone.map(s => `<li>${game.i18n.format("ELARIA.Status.ended", { name: esc(s.name) })}</li>`));
+}
 
 /** Set a status's stacks (0 or less removes it). Rebuilds its changes. */
 export async function setStacks(effect, n) {
@@ -238,9 +367,15 @@ export async function onStatusDeleted(effect, options, userId) {
 }
 
 /** preCreateActiveEffect: a mechanical status made some other way (token menu, a macro) gets its Elaria data. */
-export function onStatusPreCreate(effect, data) {
+export function onStatusPreCreate(effect, data, options = {}) {
   const key = [...(effect.statuses ?? [])].find(s => MECHANICAL[s]);
   if (!key) return;
+  const actor = effect.parent;
+  // Token menu / macros: statuses with their own rules go through applyMechanical (which makes the effect itself).
+  if (!options.elariaStatus && actor instanceof Actor && ["burn", "chill", "rupture"].includes(key)) {
+    applyMechanical(actor, key, 1);
+    return false;
+  }
   const flags = { ...defaultFlags(key), ...(effect.flags?.elaria?.status ?? {}), key };
   if (!flags.appliedKey) flags.appliedKey = currentTurnKey();
   effect.updateSource({
@@ -255,7 +390,7 @@ export function onStatusPreCreate(effect, data) {
 /* ------------------------------------------------------------------ */
 
 let coreImages = new Map();
-const statusImg = key => coreImages.get(MECHANICAL[key]?.core) ?? "icons/svg/aura.svg";
+export const statusImg = key => coreImages.get(MECHANICAL[key]?.core) ?? "icons/svg/aura.svg";
 
 /**
  * init: Elaria's statuses replace Foundry's in the token menu (Defeated, Unconscious and Invisible are kept). Each
@@ -328,6 +463,7 @@ export async function tickStatuses(combatant, phase, turnKey) {
     if (Object.keys(update).length) await info.effect.update(update);
   }
   if (lines.length) await statusNote(actor, lines);
+  if (phase === "start") await statusHooks.tick?.(actor, turnKey);   // damage / healing over time (dot.mjs)
 }
 
 /** A round ended: count "rounds" durations down on everyone in the combat. */
@@ -380,15 +516,16 @@ async function statusNote(actor, lines) {
 }
 
 /**
- * combatTurnChange (Foundry's normal initiative, when action windows are off): count down on the turn that ended
- * and remind on the one that starts. With action windows on, turn-order.mjs calls tickStatuses itself.
+ * combatTurnChange (Foundry's normal initiative, when action windows are off): the turn that ended counts down
+ * (its start-of-turn statuses first if it never pressed Start turn). The new unit's start-of-turn statuses wait
+ * for its Start turn. With action windows on, turn-order.mjs does this itself.
+ * @param {function} endTurnStatuses  turn-order.mjs's (passed in, to keep this module free of the turn code)
  */
-export async function onCoreTurnChange(combat, prior, current, windowsOn) {
+export async function onCoreTurnChange(combat, prior, current, windowsOn, endTurnStatuses) {
   if (windowsOn || !game.users.activeGM?.isSelf) return;
+  if ((current?.round ?? 0) < (prior?.round ?? 0) || (current?.round === prior?.round && current?.turn < prior?.turn)) return; // going back
   const ended = combat.combatants.get(prior?.combatantId);
-  const started = combat.combatants.get(current?.combatantId);
-  if (ended && prior?.round) await tickStatuses(ended, "end", `${prior.round}:${prior.turn}`);
-  if (started && current?.round) await tickStatuses(started, "start", `${current.round}:${current.turn}`);
+  if (ended && prior?.round) await endTurnStatuses(combat, ended, `${prior.round}:${prior.turn}`, prior.round);
   if (prior?.round && current?.round > prior.round) await tickRounds(combat);
 }
 

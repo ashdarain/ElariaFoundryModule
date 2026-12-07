@@ -124,7 +124,9 @@
       "critDamage": "Crit damage",
       "reactionsTooltip": "Reactions this round: {used} / {n} used",
       "turnOrder": "Turn order",
-      "reactionsHint": "Click: empty → pass (green) → fail (red). Right-click: empty."
+      "reactionsHint": "Click: empty → pass (green) → fail (red). Right-click: empty.",
+      "showMonsterReactions": "Show monsters' reactions to players",
+      "showMonsterReactionsHint": "Players see the reaction pips of monsters in the combat tracker. Off: only the GM (and anyone who owns the monster) sees them."
     },
     "Inventory": {
       "title": "Carrying",
@@ -151,7 +153,11 @@
       "exhaustion": "Exhaustion",
       "noExhaustion": "No exhaustion.",
       "burst": "Burst",
-      "secondWindUsed": "2nd wind used"
+      "secondWindUsed": "2nd wind used",
+      "secondWind": "Second Wind",
+      "secondWindHint": "Refill MP and FTG to full (not HP) and tick 2nd wind used. Back after a long rest (or untick it).",
+      "secondWindAlready": "Second Wind is already used (it comes back with a long rest).",
+      "secondWindNote": "<b>{name}</b> uses Second Wind: +{mp} MP, +{ftg} FTG (full)."
     },
     "Roll": {
       "check": "{stat} check",
@@ -1079,7 +1085,11 @@
       "removeTitle": "{name} is out of the fight",
       "removeIntro": "<b>{name}</b> is KO'd or defeated, so one of the {side}'s windows is removed. Which one? (It goes when the current turn ends.)",
       "removeButton": "Remove this window",
-      "ownWindow": "{name}'s own window"
+      "ownWindow": "{name}'s own window",
+      "startTurn": "Start turn",
+      "startHint": "Start this unit's turn: its start-of-turn statuses happen now (damage / healing over time, reminders). If the turn ends without this, they happen then, before the end-of-turn ones.",
+      "started": "Turn started",
+      "startedHint": "This unit's start-of-turn statuses have happened this round."
     },
     "Retarget": {
       "all": "Use my targets",
@@ -1187,7 +1197,8 @@
         "stacks": "Stacks",
         "duration": "Duration",
         "modifiers": "Modifiers",
-        "grants": "Temporary points when applied"
+        "grants": "Temporary points when applied",
+        "amount": "Damage each turn"
       },
       "field": {
         "name": "Name",
@@ -1210,7 +1221,9 @@
         "perStackHint": "Multiply by the number of stacks",
         "loseOnEnd": "Leftover temporary points are lost when it ends",
         "notes": "Notes",
-        "notesPlaceholder": "e.g. applied by Frost Nova, Steadfast DC 14 to resist"
+        "notesPlaceholder": "e.g. applied by Frost Nova, Steadfast DC 14 to resist",
+        "amount": "Toxic damage",
+        "amountHint": "Rolled at the start of each of the unit's turns, e.g. 2d6 or 4 (toxic: the Con mod and poison resistance reduce it)."
       },
       "name": {
         "bleed": "Bleed",
@@ -1230,8 +1243,61 @@
         "knockdown": "Knockdown",
         "soulBurn": "Soul Burn",
         "fear": "Fear",
-        "stun": "Stun"
+        "stun": "Stun",
+        "haste": "Haste",
+        "slow": "Slow"
+      },
+      "rule": {
+        "rupture": "{actor} ruptures: 4d6 true damage ×{n}.",
+        "thawed": "Burn thaws {actor}: Frozen becomes 3 Chill.",
+        "frozenImmune": "{actor} is Frozen and immune to Chill.",
+        "cancelled": "{applied} cancels {removed} on {actor}.",
+        "converted": "{from} on {actor} passed its maximum: {into} ×{n}.",
+        "bleedHealed": "Healing stops {actor}'s Bleed."
+      },
+      "cure": {
+        "cure": "Cure",
+        "highCure": "High Cure",
+        "antidote": "Antidote",
+        "hint": "Removes {names}",
+        "done": "{cure} removes {names}.",
+        "nothing": "{actor} has nothing that cures."
+      },
+      "itemTitle": "Status {item} applies",
+      "moodHint": "Sets the burst gauge maximum (also on the Bio tab)."
+    },
+    "Dot": {
+      "turnTitle": "{name}",
+      "ruptureTitle": "{name}: Rupture",
+      "roll": "Roll",
+      "later": "Later",
+      "rolled": "Rolled",
+      "undo": "Undo",
+      "order": "Damage is applied first, then healing.",
+      "total": "Damage <b>{damage}</b> · Healing <b>{heal}</b>",
+      "poisonFloor": "(Poison stops at 1 HP)",
+      "alreadyRolled": "That has already been rolled.",
+      "noActor": "That unit isn't there any more.",
+      "type": {
+        "bleed": "blunt (natural armour)",
+        "burn": "magical fire",
+        "toxins": "toxic",
+        "poison": "toxic",
+        "regen": "healing",
+        "rupture": "true damage"
       }
+    },
+    "StatusApp": {
+      "title": "Applies statuses",
+      "none": "None.",
+      "hint": "Its chat cards get an Apply button for each: the damage card if it has damage, otherwise the skill mod card. Edit one to change its stacks, duration or modifiers.",
+      "chooseTitle": "{item}: status it applies",
+      "cardLabel": "Apply status",
+      "applyHint": "Apply to the card's targets (those marked hit, on a skill card). With no targets: to the tokens you have selected.",
+      "selectedHint": "Apply to the tokens you have selected",
+      "noTargets": "The card has no targets: select the token(s) to apply it to.",
+      "needsGM": "{name}: only the GM can change that unit, and no GM is logged in.",
+      "applied": "{status} → {names}"
     }
   }
 }

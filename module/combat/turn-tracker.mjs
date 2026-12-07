@@ -1,4 +1,4 @@
-import { isOut, request, windowsEnabled, windowState, sideOf, hasActed, flagsOf, nextWindowOfSide, snapshot, SIDES } from "./turn-order.mjs";
+import { isOut, request, turnStarted, windowsEnabled, windowState, sideOf, hasActed, flagsOf, nextWindowOfSide, snapshot, SIDES } from "./turn-order.mjs";
 
 /**
  * Combat tracker with action windows (see turn-order.mjs).
@@ -21,7 +21,8 @@ export function decorateTracker(app, html) {
   html = html instanceof HTMLElement ? html : html?.[0];
   const combat = app?.viewed ?? game.combat;
   if (!html) return;
-  html.querySelectorAll(".elaria-to-act, .elaria-window-note").forEach(el => el.remove());
+  html.querySelectorAll(".elaria-to-act, .elaria-window-note, .elaria-start-turn").forEach(el => el.remove());
+  addStartTurn(combat, html);
   if (!combat?.started || !windowsEnabled()) return;
 
   const gm = game.user.isGM;
@@ -120,4 +121,24 @@ export function decorateTracker(app, html) {
   }
   strip.innerHTML = `<span class="title">${L("ELARIA.Turn.stillToAct")}</span>${groups.join("")}`;
   list.before(strip);
+}
+
+/** Start turn on the acting unit's row (its owner or the GM), in both turn modes, until it's been started. */
+function addStartTurn(combat, html) {
+  const c = combat?.started ? combat.combatant : null;
+  if (!c || turnStarted(combat, c) || !(game.user.isGM || c.isOwner)) return;
+  const row = html.querySelector(`[data-combatant-id="${c.id}"]`);
+  const name = row?.querySelector(".token-name");
+  if (!name) return;
+  const btn = document.createElement("a");
+  btn.className = "elaria-start-turn";
+  btn.innerHTML = `<i class="fa-solid fa-play"></i> ${L("ELARIA.Turn.startTurn")}`;
+  btn.dataset.tooltip = L("ELARIA.Turn.startHint");
+  for (const type of ["mousedown", "pointerdown", "dblclick"]) btn.addEventListener(type, stop);
+  btn.addEventListener("click", ev => {
+    stop(ev);
+    btn.remove();
+    request("startTurn", combat);
+  });
+  name.append(btn);
 }

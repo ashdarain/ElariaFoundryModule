@@ -17,6 +17,7 @@
     <label><span>{{localize "ELARIA.Mastery.FIELDS.tags"}}</span>
       <input type="text" name="tagsText" value="{{tagsText}}" placeholder="Melee, AOE, Bleed"></label>
   </div>
+  {{> statusApps}}
   <fieldset class="details">
     <legend>{{localize "ELARIA.Monster.description"}}</legend>
     <prose-mirror name="system.details" value="{{system.details}}" toggled
@@ -45,6 +46,7 @@
   <div class="mv-details">
     {{#if detailsHTML}}{{{detailsHTML}}}{{else}}<p class="empty">{{localize "ELARIA.Mastery.noDetails"}}</p>{{/if}}
   </div>
+  {{> statusApps}}
   {{#if system.tags.length}}
   <div class="mv-tags">{{#each system.tags}}<span class="chip">{{this}}</span>{{/each}}</div>
   {{/if}}

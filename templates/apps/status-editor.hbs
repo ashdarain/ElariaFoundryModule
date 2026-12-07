@@ -39,6 +39,14 @@
     {{else}}<p class="hint">{{localize "ELARIA.Status.noStacks"}}</p>{{/if}}{{/if}}
   </fieldset>
 
+  {{#if def.amount}}
+  <fieldset>
+    <legend>{{localize "ELARIA.Status.section.amount"}}</legend>
+    <label data-tooltip="ELARIA.Status.field.amountHint"><span>{{localize "ELARIA.Status.field.amount"}}</span>
+      <input type="text" name="amount" value="{{st.amount}}" placeholder="{{def.amount}}"></label>
+  </fieldset>
+  {{/if}}
+
   <fieldset>
     <legend>{{localize "ELARIA.Status.section.duration"}}</legend>
     <div class="se-row">

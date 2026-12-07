@@ -67,7 +67,8 @@ async function onCardButton(message, action) {
         skill: flags.skill ? { raw: flags.skill.raw, stats: flags.skill.stats, bonus: flags.skill.bonus } : null,
         next: flags.next ?? null,
         damage: flags.damage?.profile ?? null,
-        isSkill: !!flags.verdict
+        isSkill: !!flags.verdict,
+        applyStatuses: flags.applyStatuses ?? null
       });
     }
     case "skill": {

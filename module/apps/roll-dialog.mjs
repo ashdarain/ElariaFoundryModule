@@ -74,10 +74,10 @@ export class ElariaRollDialog extends HandlebarsApplicationMixin(ApplicationV2) 
   #setPreset({ actor = null, stat = "", dice = "3d6", bonus = "", label = "", note = "", img = "", penalty = null,
     critChanceBonus = 0, critDamageBonus = 0, fixedCrit = false, skill = null,
     hits = 1, targets = null, aoe = false, bonusPerHit = false, next = null, skip = null, damage = null,
-    isSkill = false, verdictCount = null, targetList = null, spend = null, rollCrit = null } = {}) {
+    isSkill = false, verdictCount = null, targetList = null, spend = null, rollCrit = null, applyStatuses = null } = {}) {
     this.#actorUuid = actor?.uuid ?? "";
     this.#preset = {
-      stat, dice: dice || "3d6", bonus: String(bonus ?? ""), label, note, img, skill, fixedCrit, next, skip, spend,
+      stat, dice: dice || "3d6", bonus: String(bonus ?? ""), label, note, img, skill, fixedCrit, next, skip, spend, applyStatuses,
       rollCrit: rollCrit ?? !!damage,
       penaltyOverride: penalty, critChanceBonus: Number(critChanceBonus) || 0, critDamageBonus: Number(critDamageBonus) || 0,
       hits: Math.max(1, Number(hits) || 1),
@@ -264,7 +264,7 @@ export class ElariaRollDialog extends HandlebarsApplicationMixin(ApplicationV2) 
     const v = this.#values();
     const problem = this.#problem(v);
     if (problem) return ui.notifications.warn(problem);
-    const { label, note, img, skill, fixedCrit, next, isSkill, verdictCount, targetList, spend } = this.#preset;
+    const { label, note, img, skill, fixedCrit, next, isSkill, verdictCount, targetList, spend, applyStatuses } = this.#preset;
     // Name the targets: the ones carried over from the skill roll, else the tokens you have targeted, when the
     // counts match.
     const targeted = targetList ?? [...(game.user.targets ?? [])].map(t => ({ uuid: t.document.uuid, name: t.name }));
@@ -280,7 +280,7 @@ export class ElariaRollDialog extends HandlebarsApplicationMixin(ApplicationV2) 
         name: named[i]?.name ?? (n > 1 ? game.i18n.format("ELARIA.Dice.targetN", { n: i + 1 }) : "") }));
     }
     await rollDice({ actor: this.actor, ...v, targetNames, targetTokens, mode: target.dataset.mode ?? "normal", label, note, img, skill,
-      fixedCrit, next, verdictTargets, spend });
+      fixedCrit, next, verdictTargets, spend, applyStatuses });
     this.#setPreset({});
     return this.close();
   }

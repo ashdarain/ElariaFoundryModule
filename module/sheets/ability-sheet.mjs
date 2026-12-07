@@ -1,3 +1,4 @@
+import { ITEM_STATUS_ACTIONS, statusAppsContext } from "../status/item-statuses.mjs";
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
 
@@ -10,6 +11,7 @@ export class ElariaAbilitySheet extends HandlebarsApplicationMixin(ItemSheetV2) 
     window: { resizable: true },
     form: { submitOnChange: true },
     actions: {
+      ...ITEM_STATUS_ACTIONS,
       toggleEdit: ElariaAbilitySheet.#onToggleEdit,
       postToChat: ElariaAbilitySheet.#onPostToChat,
       rollDamage: ElariaAbilitySheet.#onUse
@@ -38,6 +40,7 @@ export class ElariaAbilitySheet extends HandlebarsApplicationMixin(ItemSheetV2) 
     Object.assign(context, {
       item, system: sys,
       editing: this.editMode,
+      statusApps: statusAppsContext(item, this.editMode),
       canRoll: item.hasDamage || !!item.skillInfo,
       statBlocks: [
         [L("ELARIA.Mastery.FIELDS.skillMod"), sys.skillMod.raw],

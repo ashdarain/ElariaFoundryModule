@@ -12,6 +12,8 @@
   {{/if}}
   {{#if canEnd}}
   <div class="turn-buttons">
+    {{#if started}}<span class="turn-started" data-tooltip="ELARIA.Turn.startedHint"><i class="fa-solid fa-check"></i> {{localize "ELARIA.Turn.started"}}</span>
+    {{else}}<button type="button" class="start-turn" data-action="startTurn" data-tooltip="ELARIA.Turn.startHint"><i class="fa-solid fa-play"></i> {{localize "ELARIA.Turn.startTurn"}}</button>{{/if}}
     <button type="button" data-action="endTurn"><i class="fa-solid fa-forward-step"></i> {{localize "ELARIA.Turn.endTurn"}}</button>
     {{#if canDelay}}<button type="button" data-action="delay" data-tooltip="ELARIA.Turn.delayHint"><i class="fa-solid fa-hourglass-half"></i> {{localize "ELARIA.Turn.delay"}}</button>{{/if}}
   </div>

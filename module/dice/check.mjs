@@ -57,6 +57,7 @@ export function roll3d6(options = {}) {
  * @param {object} [options.skill]         A mastery's skill mod ({stats, bonus, raw}): adds a "Roll skill mod" button
  * @param {object} [options.damage]        Damage profile (type, element, form, pierce): the card can apply the damage
  * @param {string[]} [options.targetTokens] Token UUIDs of the targets (same order as targetNames)
+ * @param {object[]} [options.applyStatuses] Statuses the item applies (Apply buttons on the card)
  * @param {object} [options.spend]         This is the first roll of using an item ({itemUuid, messageId?}): its
  *                                         FTG / MP cost is taken off the actor and shown on the card
  */
@@ -64,7 +65,7 @@ export async function rollDice({ actor = null, stat = "", bonus = "", bonusPerHi
   critChance = 0, critDamage = 0, mode = "normal", dice: diceSpec = "3d6", hits = 1, targets = 1, targetNames = [],
   aoe = false, label = "", note = "", img = "", skill = null, next = null,
   critChanceBonus = 0, critDamageBonus = 0, fixedCrit = false, damage = null, targetTokens = [], bonusTarget = 0,
-  verdictTargets = null, spend = null } = {}) {
+  verdictTargets = null, spend = null, applyStatuses = null } = {}) {
   diceSpec = DICE_RE.test(String(diceSpec).trim().toLowerCase()) ? String(diceSpec).trim().toLowerCase() : "3d6";
   const mod = stat && actor ? actor.system.stats?.[stat]?.mod ?? 0 : 0;
   const statLabel = stat ? L(ELARIA.stats[stat]?.label ?? stat) : "";
@@ -303,7 +304,9 @@ export async function rollDice({ actor = null, stat = "", bonus = "", bonusPerHi
         extras: extrasOf(r.dmg)
       }))
     } } : {}),
-    ...(skill ? { skill: { ...skill, name: label, img, actorUuid: actor?.uuid ?? "", targets, aoe } } : {})
+    ...(skill ? { skill: { ...skill, name: label, img, actorUuid: actor?.uuid ?? "", targets, aoe } } : {}),
+    // Statuses the item applies: Apply buttons (module/status/item-statuses.mjs).
+    ...(applyStatuses?.length ? { applyStatuses } : {})
   };
   return postRolls(allRolls, { actor, content, flags });
 }

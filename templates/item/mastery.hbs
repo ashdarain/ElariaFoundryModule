@@ -60,6 +60,7 @@
     <label class="checkbox wide"><input type="checkbox" name="system.equipped" {{checked system.equipped}}> {{localize "ELARIA.Mastery.FIELDS.equipped"}}</label>
   </div>
 
+  {{> statusApps}}
   <fieldset class="details">
     <legend>{{localize "ELARIA.Mastery.FIELDS.details"}}</legend>
     <prose-mirror name="system.details" value="{{system.details}}" toggled
@@ -116,6 +117,7 @@
     {{#if detailsHTML}}{{{detailsHTML}}}{{else}}<p class="empty">{{localize "ELARIA.Mastery.noDetails"}}</p>{{/if}}
   </div>
 
+  {{> statusApps}}
   {{#if system.tags.length}}
   <div class="mv-tags">{{#each system.tags}}<span class="chip">{{this}}</span>{{/each}}</div>
   {{/if}}

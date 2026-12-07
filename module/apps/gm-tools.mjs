@@ -20,7 +20,7 @@ const blankCoins = () => Object.fromEntries(Object.keys(ELARIA.coins).map(k => [
  * compendiums or dragged onto their card), materials and coins. Nothing changes until **Give** (one character)
  * or **Give to everyone**. What's lined up is kept (world setting) until given or removed.
  *
- * Party: level up, long rest (full HP / MP / FTG, +1 life point, −1 exhaustion, −1 injury, burst gauge to 0), add exhaustion or
+ * Party: level up, long rest (full HP / MP / FTG, +1 life point, −1 exhaustion, −1 injury, burst gauge to 0, Second Wind back), add exhaustion or
  * injuries, take life points; for the whole party (every character a player owns) or the ticked players above.
  *
  * Combat tab: every combatant of the current combat in turn order, as cards: portrait, name, initiative,
@@ -547,6 +547,7 @@ export class ElariaGMTools extends HandlebarsApplicationMixin(ApplicationV2) {
           // Bursts/Alignment: the burst gauge empties on a long rest, and the once-a-day burst is back.
           update["system.conditions.burst.value"] = 0;
           update["system.conditions.burst.usedToday"] = false;
+          if (con.secondWindUsed !== undefined) update["system.conditions.secondWindUsed"] = false;   // Second Wind is back
           await a.update(update);
           // Statuses that last until a long rest end.
           const gone = await longRestStatuses(a);

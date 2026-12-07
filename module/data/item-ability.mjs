@@ -15,7 +15,8 @@ export class AbilityData extends foundry.abstract.TypeDataModel {
       cost: text(),                                   // e.g. "3 ftg"
       tags: new f.ArrayField(new f.StringField({ required: true, blank: false })),
       isReaction: new f.BooleanField({ initial: false }),
-      details: new f.HTMLField({ required: true, blank: true, initial: "" })
+      details: new f.HTMLField({ required: true, blank: true, initial: "" }),
+      statusApps: new f.ArrayField(new f.ObjectField())   // statuses it applies (see item-statuses.mjs)
     };
   }
 

@@ -19,7 +19,7 @@
  *                                                  tieRoll      the d6 for ties, rolled with initiative
  *   nextBy.<side>  who picked it                   order        tie-break for equal initiative (high first)
  *   picker.<side>  who picks next for the side     removeWindow (defeated) the window it chose to remove
- *   pickedBy       who picked the current actor
+ *   pickedBy       who picked the current actor   started      round in which it pressed Start turn
  *   windowKey      "round:turn:actor", changes whenever a window opens
  *   history        the last turns, for Previous turn
  *
@@ -35,7 +35,7 @@
  * The whole thing can be turned off (world setting "Action windows"), giving Foundry's normal initiative.
  */
 
-import { tickStatuses, tickRounds } from "../status/status.mjs";
+import { tickStatuses, tickRounds, currentTurnKey } from "../status/status.mjs";
 const BaseCombat = foundry.documents?.Combat ?? globalThis.Combat;
 const SOCKET = "system.elaria";
 export const SETTING = "actionWindows";
@@ -178,6 +178,35 @@ export function windowState(combat) {
 
 /** Has this combatant acted this round? */
 export const hasActed = (combat, c) => flagsOf(c).acted === combat.round;
+
+/** Has the unit started its turn this round (Start turn, or its start-of-turn statuses ran when it ended)? */
+export const turnStarted = (combat, c) => !!c && flagsOf(c).started === combat?.round;
+
+/**
+ * Start turn (the acting unit's owner or the GM; both turn modes): its start-of-turn statuses run now (damage /
+ * healing over time, reminders). Once a round. A unit that ends its turn without starting it gets them then,
+ * before its end-of-turn ones (see endTurnStatuses).
+ */
+function doStartTurn(combat) {
+  return serial(async () => {
+    const c = combat.combatant;
+    if (!c || turnStarted(combat, c)) return;
+    await c.update({ "flags.elaria.started": combat.round });
+    await tickStatuses(c, "start", currentTurnKey(combat)).catch(err => console.error("Elaria | statuses", err));
+  });
+}
+
+/** A unit's turn ends: start-of-turn statuses first if it never pressed Start turn, then end-of-turn ones. */
+export async function endTurnStatuses(combat, c, key, round = combat.round) {
+  if (!c) return;
+  try {
+    if (flagsOf(c).started !== round) {
+      await c.update({ "flags.elaria.started": round });
+      await tickStatuses(c, "start", key);
+    }
+    await tickStatuses(c, "end", key);
+  } catch (err) { console.error("Elaria | statuses", err); }
+}
 
 /** May this user pick for the side (GM, the side's picker's owner, or anyone on the side if it has no picker)? */
 export function canPickFor(combat, side, user = game.user) {
@@ -359,7 +388,7 @@ async function advanceNow(combat, { from = combat.turn ?? -1, round = combat.rou
       [{ _id: actorId, "flags.elaria.acted": found.round }]
     );
     // Statuses: the ending turn counts down first (before the window key changes).
-    if (ending) await tickStatuses(ending, "end", endingKey).catch(err => console.error("Elaria | statuses", err));
+    if (ending) await endTurnStatuses(combat, ending, endingKey);
     await combat.updateEmbeddedDocuments("Combatant", updates, { combatTurn: index, turnEvents: false });
 
     const roundChange = found.round !== combat.round;
@@ -376,11 +405,9 @@ async function advanceNow(combat, { from = combat.turn ?? -1, round = combat.rou
       worldTime: { delta: roundChange ? CONFIG.time.roundTime : CONFIG.time.turnTime } };
     Hooks.callAll(roundChange ? "combatRound" : "combatTurn", combat, update, options);
     await combat.update(update, options);
-    // Statuses: rounds count down, then the new turn's reminders.
+    // Statuses: rounds count down. The new unit's start-of-turn statuses wait for its Start turn.
     try {
       if (roundChange) await tickRounds(combat);
-      const started = combat.combatants.get(actorId);
-      if (started) await tickStatuses(started, "start", update["flags.elaria.windowKey"]);
     } catch (err) { console.error("Elaria | statuses", err); }
     for (const s of skipped) {
       await announce(combat, game.i18n.format("ELARIA.Turn.skipped", { side: sideLabel(s.side),
@@ -522,6 +549,7 @@ export function windowName(combat, c, { forPlayers = false } = {}) {
 
 const ACTIONS = {
   endTurn: (combat, d, user) => (combat.combatant?.actor?.testUserPermission(user, "OWNER") ? advance(combat) : null),
+  startTurn: (combat, d, user) => (user.isGM || combat.combatant?.actor?.testUserPermission(user, "OWNER") ? doStartTurn(combat) : null),
   setNext: (combat, d, user) => (canPickFor(combat, d.side, user)
     ? doSetNext(combat, d.side, d.pickId, windowState(combat).picker[d.side]) : null),
   delay: (combat, d, user) => (combat.combatant?.actor?.testUserPermission(user, "OWNER") ? doDelay(combat, d.afterId, d.nextPick) : null),
@@ -548,6 +576,11 @@ export function request(action, combat, data = {}) {
 /* ------------------------------------------------------------------ */
 
 export function registerTurnSettings() {
+  game.settings.register("elaria", "showMonsterReactions", {
+    name: "ELARIA.Combat.showMonsterReactions", hint: "ELARIA.Combat.showMonsterReactionsHint",
+    scope: "world", config: true, type: Boolean, default: false,
+    onChange: () => ui.combat?.render()
+  });
   game.settings.register("elaria", SETTING, {
     name: "ELARIA.Turn.settingName", hint: "ELARIA.Turn.settingHint",
     scope: "world", config: true, type: Boolean, default: true,

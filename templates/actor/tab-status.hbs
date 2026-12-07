@@ -6,11 +6,23 @@
     <button type="button" class="add-status" data-action="addStatus"><i class="fa-solid fa-plus"></i> {{localize "ELARIA.Status.add"}}</button>
     {{/if}}
   </div>
+  {{#if statusTab.mood}}
+  <div class="status-mood">
+    <label data-tooltip="ELARIA.Status.moodHint"><span>{{localize "ELARIA.Burst.mood"}}</span>
+      {{!-- No name: the Bio tab has the named copy; data-actor-field saves straight to the actor. --}}
+      <select data-actor-field="system.conditions.burst.mood" {{#unless statusTab.canEdit}}disabled{{/unless}}>{{selectOptions statusTab.mood.choices selected=statusTab.mood.value}}</select></label>
+  </div>
+  {{/if}}
+  {{#if statusTab.canEdit}}{{#if statusTab.cures.length}}
+  <div class="status-cures">
+    {{#each statusTab.cures}}<button type="button" data-action="cureStatus" data-cure="{{kind}}" data-tooltip="{{hint}}"><i class="fa-solid fa-hand-holding-medical"></i> {{label}}</button>{{/each}}
+  </div>
+  {{/if}}{{/if}}
 
   {{#if statusTab.statuses.length}}
   <ol class="status-list">
     {{#each statusTab.statuses}}
-    <li class="status-item {{#if disabled}}disabled{{/if}}" data-effect-id="{{id}}">
+    <li class="status-item {{#if disabled}}is-off{{/if}}" data-effect-id="{{id}}">
       <img class="status-img" src="{{img}}" alt="" data-action="toggleStatusRules">
       <div class="status-main">
         <div class="status-line">
@@ -53,7 +65,7 @@
   <h4 class="others-head">{{localize "ELARIA.Status.others"}}</h4>
   <ol class="status-list others">
     {{#each statusTab.others}}
-    <li class="status-item {{#if disabled}}disabled{{/if}}" data-effect-id="{{id}}">
+    <li class="status-item {{#if disabled}}is-off{{/if}}" data-effect-id="{{id}}">
       <img class="status-img" src="{{img}}" alt="">
       <div class="status-main"><span class="status-name">{{name}}</span></div>
       {{#if ../statusTab.canEdit}}

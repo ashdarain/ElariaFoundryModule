@@ -44,6 +44,7 @@ export class ElariaCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV
       chooseBurst: ElariaCharacterSheet.#onChooseBurst,
       addBurstGauge: ElariaCharacterSheet.#onAddBurstGauge,
       resetBurstGauge: ElariaCharacterSheet.#onResetBurstGauge,
+      secondWind: ElariaCharacterSheet.#onSecondWind,
       useBurst: ElariaCharacterSheet.#onUseBurst,
       ...STATUS_ACTIONS
     }
@@ -759,6 +760,26 @@ export class ElariaCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV
   }
 
   /** Header: empty the burst gauge. */
+  /** Header: Second Wind: MP and FTG back to full (not HP), and it's marked used (until a long rest or unticked). */
+  static async #onSecondWind() {
+    const actor = this.document;
+    const c = actor.system.conditions;
+    const res = actor.system.resources;
+    if (c.secondWindUsed) return ui.notifications.warn(game.i18n.localize("ELARIA.Condition.secondWindAlready"));
+    const mp = res.mp.max - res.mp.value, ftg = res.ftg.max - res.ftg.value;
+    await actor.update({
+      "system.resources.mp.value": res.mp.max,
+      "system.resources.ftg.value": res.ftg.max,
+      "system.conditions.secondWindUsed": true
+    });
+    const esc = foundry.utils.escapeHTML;
+    return ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="elaria chat-card damage-note healedNote"><p><i class="fa-solid fa-wind"></i> `
+        + `${game.i18n.format("ELARIA.Condition.secondWindNote", { name: esc(actor.name), mp: Math.max(0, mp), ftg: Math.max(0, ftg) })}</p></div>`
+    });
+  }
+
   static #onResetBurstGauge() {
     return this.document.update({ "system.conditions.burst.value": 0 });
   }

@@ -76,7 +76,10 @@ export class MasteryData extends foundry.abstract.TypeDataModel {
       // Bond masteries
       minBondTier: nullInt({ min: 1 }),
 
-      details: new f.HTMLField({ required: true, blank: true, initial: "" })
+      details: new f.HTMLField({ required: true, blank: true, initial: "" }),
+
+      // Statuses it applies (Apply buttons on its chat cards): { key, stacks, … } (see module/status/item-statuses.mjs)
+      statusApps: new f.ArrayField(new f.ObjectField())
     };
   }
 

@@ -34,6 +34,9 @@ export function onRenderCombatTracker(app, html) {
     const combatant = combat.combatants.get(row.dataset.combatantId);
     if (!combatant) continue;
     row.querySelector(".elaria-reactions")?.remove();
+    // Monsters' reactions are hidden from players (unless the GM's setting shows them, or they own the monster).
+    if (!game.user.isGM && !combatant.isOwner && combatant.actor?.type === "monster"
+      && !game.settings.get("elaria", "showMonsterReactions")) continue;
 
     const count = reactionCount(combatant);
     const states = reactionStates(combatant);

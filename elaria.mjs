@@ -30,10 +30,12 @@ import { onHotbarDrop, useMastery, onItemChangedForMacros } from "./module/helpe
 import { onRenderChatMessage } from "./module/dice/chat-cards.mjs";
 import { onUpdateActorDamage } from "./module/dice/damage-card.mjs";
 import { onRenderCombatTracker, onUpdateCombat } from "./module/combat/reactions.mjs";
-import { ElariaCombat, initTurnOrder, registerTurnSettings, onUpdateCombatantWindows, onUnitChanged, windowsEnabled } from "./module/combat/turn-order.mjs";
+import { ElariaCombat, initTurnOrder, registerTurnSettings, onUpdateCombatantWindows, onUnitChanged, windowsEnabled, endTurnStatuses } from "./module/combat/turn-order.mjs";
 import { ElariaStatusEditor } from "./module/status/status-editor.mjs";
 import { addStatus as addStatusFn } from "./module/status/status.mjs";
-import { registerStatusEffects, onStatusPreCreate, onStatusDeleted, endCombatStatuses, onCoreTurnChange } from "./module/status/status.mjs";
+import { registerStatusEffects, onStatusPreCreate, onStatusDeleted, endCombatStatuses, onCoreTurnChange, onHpZeroStatuses } from "./module/status/status.mjs";
+import { onDotMessage, renderDotCard } from "./module/status/dot.mjs";
+import { initStatusSocket, renderStatusApply } from "./module/status/item-statuses.mjs";
 import { decorateTracker } from "./module/combat/turn-tracker.mjs";
 import { ElariaTurnPanel, onWindowOpened } from "./module/apps/turn-panel.mjs";
 import { initReactButton } from "./module/combat/react-button.mjs";
@@ -80,7 +82,8 @@ Hooks.once("init", () => {
   foundry.applications.handlebars.loadTemplates({
     masteryRow: "systems/elaria/templates/actor/parts/mastery-row.hbs",
     resistCell: "systems/elaria/templates/actor/parts/resist-cell.hbs",
-    gearRow: "systems/elaria/templates/actor/parts/gear-row.hbs"
+    gearRow: "systems/elaria/templates/actor/parts/gear-row.hbs",
+    statusApps: "systems/elaria/templates/item/parts/status-apps.hbs"
   });
 
   // Sheets
@@ -113,11 +116,16 @@ Hooks.once("init", () => registerTurnSettings());
 // Status effects: Elaria's replace Foundry's in the token menu; durations count down on the unit's own turns.
 Hooks.once("init", () => registerStatusEffects());
 Hooks.on("preCreateActiveEffect", onStatusPreCreate);
+Hooks.on("createChatMessage", onDotMessage);          // damage / healing over time: the roller's window
+Hooks.on("renderChatMessageHTML", renderDotCard);     // … and its Roll / Undo buttons
+Hooks.on("renderChatMessageHTML", renderStatusApply); // Apply buttons for statuses an item applies
+Hooks.on("updateActor", onHpZeroStatuses);            // Poison and Toxins end at 0 HP
 Hooks.on("deleteActiveEffect", onStatusDeleted);
 Hooks.on("deleteCombat", endCombatStatuses);
-Hooks.on("combatTurnChange", (combat, prior, current) => onCoreTurnChange(combat, prior, current, windowsEnabled()));
+Hooks.on("combatTurnChange", (combat, prior, current) => onCoreTurnChange(combat, prior, current, windowsEnabled(), endTurnStatuses));
 Hooks.on("renderCombatTracker", decorateTracker);
 Hooks.once("ready", () => initTurnOrder());
+Hooks.once("ready", () => initStatusSocket());        // players applying statuses to units they don't own
 Hooks.on("updateCombat", onWindowOpened);
 Hooks.on("updateCombatant", onUpdateCombatantWindows);
 Hooks.on("updateActor", onUnitChanged);              // KO'd at 0 HP / back up

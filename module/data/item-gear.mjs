@@ -48,7 +48,8 @@ export class GearData extends foundry.abstract.TypeDataModel {
       // carried state
       location: new f.StringField({ required: true, initial: "bag", choices: () => ELARIA.gearLocations }),
       quantity: new f.NumberField({ required: true, nullable: false, integer: true, initial: 1, min: 0 }),
-      broken: new f.BooleanField({ initial: false })
+      broken: new f.BooleanField({ initial: false }),
+      statusApps: new f.ArrayField(new f.ObjectField())   // statuses its attacks apply (see item-statuses.mjs)
     };
   }
 

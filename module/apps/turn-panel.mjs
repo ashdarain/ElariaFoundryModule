@@ -1,4 +1,4 @@
-import { isOut,
+import { isOut, turnStarted,
   windowsEnabled, windowState, sideOf, hasActed, flagsOf, pickChoices, canPickFor, request, promptDelay, SIDES
 } from "../combat/turn-order.mjs";
 
@@ -20,6 +20,7 @@ export class ElariaTurnPanel extends HandlebarsApplicationMixin(ApplicationV2) {
     position: { width: 310, height: "auto" },
     window: { title: "ELARIA.Turn.panelTitle", icon: "fa-solid fa-hourglass-half", resizable: false },
     actions: {
+      startTurn: ElariaTurnPanel.#onStartTurn,
       endTurn: ElariaTurnPanel.#onEndTurn,
       delay: ElariaTurnPanel.#onDelay,
       pick: ElariaTurnPanel.#onPick,
@@ -94,9 +95,13 @@ export class ElariaTurnPanel extends HandlebarsApplicationMixin(ApplicationV2) {
         windowLabel: `${sideLabel(curSide)} ${L("ELARIA.Turn.window")}`, mine: current.isOwner && !gm,
         pickedBy: by && by.id !== current.id ? by.name : ""
       } : null,
-      canEnd, canDelay: canEnd && combat.turns.slice(combat.turn + 1).some(c => Number.isFinite(c.initiative) && !isOut(c)),
+      canEnd, started: turnStarted(combat, current), canDelay: canEnd && combat.turns.slice(combat.turn + 1).some(c => Number.isFinite(c.initiative) && !isOut(c)),
       actNow, passMode: canPass, sides: sideData
     };
+  }
+
+  static #onStartTurn() {
+    return request("startTurn", game.combat);
   }
 
   static #onEndTurn() {

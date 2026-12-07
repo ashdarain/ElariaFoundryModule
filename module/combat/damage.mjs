@@ -1,4 +1,5 @@
 import { ELARIA } from "../config.mjs";
+import { healCuresBleed } from "../status/status.mjs";
 
 /**
  * Damage dealing (Mechanics, "Damage Modifier"):
@@ -246,7 +247,7 @@ export function canApplyTo(actor) {
  * the actor so it can't be applied twice and can be undone. A drop to 0 HP opens a prompt (injury / defeated),
  * nothing automatic.
  */
-export async function applyDamage(actor, amount, { messageId, index, label = "", resource = "hp" } = {}) {
+export async function applyDamage(actor, amount, { messageId, index, label = "", resource = "hp", quiet = false, keepBleed = false } = {}) {
   if (!canApplyTo(actor)) return ui.notifications.warn(game.i18n.localize("ELARIA.Damage.notYours"));
   if (appliedEntry(actor, messageId, index)) return ui.notifications.warn(game.i18n.format("ELARIA.Damage.already", { name: actor.name }));
   if (!game.user.isGM || !DAMAGE_RESOURCES[resource]) resource = "hp";
@@ -263,7 +264,8 @@ export async function applyDamage(actor, amount, { messageId, index, label = "",
       [`flags.elaria.damageLog.${logKey(messageId, index)}`]: { amount, temp: 0, hp: -healed, resource, label, time: Date.now() }
     });
     ui.notifications.info(game.i18n.format("ELARIA.Damage.healedRes", { n: healed, name: actor.name, res: resLabel }));
-    await damageNote(actor, "healedNote", { n: healed, res: resLabel, label, value: before + healed, max: res.max });
+    if (!quiet) await damageNote(actor, "healedNote", { n: healed, res: resLabel, label, value: before + healed, max: res.max });
+    if (resource === "hp" && !keepBleed) await healCuresBleed(actor);   // healing from a card cures Bleed
     return amount;
   }
   const fromTemp = Math.min(res.temp ?? 0, amount);
@@ -277,7 +279,7 @@ export async function applyDamage(actor, amount, { messageId, index, label = "",
   ui.notifications.info(resource === "hp"
     ? game.i18n.format("ELARIA.Damage.applied", { n: amount, name: actor.name })
     : game.i18n.format("ELARIA.Damage.appliedRes", { n: amount, name: actor.name, res: resLabel }));
-  await damageNote(actor, "takenNote", { n: amount, res: resLabel, label, value: before - fromValue, max: res.max,
+  if (!quiet) await damageNote(actor, "takenNote", { n: amount, res: resLabel, label, value: before - fromValue, max: res.max,
     temp: fromTemp });
   if (resource === "hp" && before > 0 && before - fromValue <= 0) await zeroHpPrompt(actor);
   return amount;

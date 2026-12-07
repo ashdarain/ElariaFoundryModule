@@ -30,59 +30,63 @@ export const RESIST_RULE = "Unless specified otherwise, all status effects and D
  * @property {string} rules           The rules text
  * @property {string} [pending]       What isn't automated yet
  * @property {string} [turnNote]      Reminder posted at the start of the unit's turn
+ * @property {string} [amount]        Toxins: default damage each turn (a formula, changeable per status)
  */
 export const MECHANICAL = {
   bleed: {
-    core: "bleeding", kind: "dot", auto: "no", stacks: { max: 5, label: "stack" }, duration: { mode: "permanent" },
+    core: "bleeding", kind: "dot", auto: "yes", stacks: { max: 5, label: "stack" }, duration: { mode: "permanent" },
     rules: "Stacks to a maximum of 5, deals 1d6 physical blunt damage for every stack of bleed. If a stack of bleed is "
       + "applied when the target has 5 stacks a stack of Rupture is applied instead and bleed stacks are reduced to 0. "
       + "All stacks cured by healing hp damage, Cure or High Cure."
   },
   rupture: {
-    core: "degen", kind: "dot", auto: "no", stacks: null, duration: { mode: "permanent" },
+    core: "degen", kind: "dot", auto: "yes", stacks: null, duration: { mode: "permanent" },
     rules: "Deals 4d6 true damage instantly to the target and then is removed."
   },
   burn: {
-    core: "burning", kind: "dot", auto: "no", stacks: { max: 3, label: "stack" }, duration: { mode: "permanent" },
+    core: "burning", kind: "dot", auto: "yes", stacks: { max: 3, label: "stack" }, duration: { mode: "permanent" },
     rules: "Stacks to a maximum of 3, deals 1d6 fire damage for every stack of burn. If a stack of burn is applied when "
       + "the target has 3 stacks a stack of Scorch is applied instead and burn stacks are reduced to 0. All stacks cured "
       + "by Cure or High Cure. Burn and Chill cannot co-exist on a single entity, applying one simply removes the other "
       + "instead of applying the first."
   },
   scorch: {
-    core: "fireShield", kind: "status", auto: "no", stacks: { max: 0, label: "stack" }, duration: { mode: "permanent" },
+    core: "fireShield", kind: "status", auto: "partial", stacks: { max: 0, label: "stack" }, duration: { mode: "permanent" },
     rules: "Take +1d6 fire damage from any source, DOT or Direct, that deals fire damage. All stacks cured by High Cure. "
-      + "Can co-exist with Chill and Frozen."
+      + "Can co-exist with Chill and Frozen.",
+    pending: "Burn's damage each turn gets +1d6 per Scorch stack; direct fire damage doesn't yet."
   },
   chill: {
-    core: "coldShield", kind: "status", auto: "partial", stacks: { max: 3, label: "stack" }, decay: 1,
+    core: "coldShield", kind: "status", auto: "yes", stacks: { max: 3, label: "stack" }, decay: 1,
     duration: { mode: "permanent" },
     changes: n => [["sub.mv", -2 * n]],
     rules: "Stacks to a maximum of 3, Lowers base movement by 2 per stack to the min of 0. Decays by 1 at the end of "
       + "every turn. If Chill is applied when the target has 3 stacks Frozen is applied instead and chill stacks are "
       + "reduced to 0. All stacks cured by Cure or High Cure. Burn and Chill cannot co-exist on a single entity, "
       + "applying one simply removes the other instead of applying the first.",
-    pending: "Becoming Frozen at the 4th stack, and Burn / Chill cancelling out."
   },
   frozen: {
-    core: "frozen", kind: "status", auto: "no", stacks: null, duration: { mode: "turns", value: 1, tick: "end" },
+    core: "frozen", kind: "status", auto: "reminder", stacks: null, duration: { mode: "turns", value: 1, tick: "end" },
     rules: "Skip your next turn and you cannot use reactions, You are immune to Chill and take half Damage. Can be "
       + "removed by High Cure, or by applying a stack of burn turning the frozen into 3 chill. Is removed after skipping "
       + "1 turn. If the target takes dmg equal to 50% of their max hp before their turn is skipped they immediately "
-      + "break out of the frozen state."
+      + "break out of the frozen state.",
+    pending: "Becoming Frozen (Chill past 3), Chill immunity and Burn thawing it are automated. Skipping the turn, no "
+      + "reactions, half damage and breaking out at 50% max HP aren't yet.",
+    turnNote: "Frozen: skip this turn, no reactions."
   },
   poison: {
-    core: "poison", kind: "dot", auto: "no", stacks: { max: 0, label: "stack" }, duration: { mode: "permanent" },
+    core: "poison", kind: "dot", auto: "yes", stacks: { max: 0, label: "stack" }, duration: { mode: "permanent" },
     rules: "Stacks infinitely, deals 1d6 toxic damage per stack. Cannot bring a target below 1 hp. All stacks cured by "
       + "Cure or High Cure. Lasts 1 hour or until you hit 0 hp."
   },
   toxins: {
-    core: "corrode", kind: "dot", auto: "no", stacks: null, duration: { mode: "permanent" },
+    core: "corrode", kind: "dot", auto: "yes", amount: "1d6", stacks: null, duration: { mode: "permanent" },
     rules: "Does not stack, deals a specified amount of toxic damage. Cured by antidotes. Lasts 1 hour or until you "
       + "hit 0 hp."
   },
   regen: {
-    core: "regen", kind: "hot", auto: "no", stacks: { max: 0, label: "stack" }, duration: { mode: "turns", value: 3, tick: "end" },
+    core: "regen", kind: "hot", auto: "yes", stacks: { max: 0, label: "stack" }, duration: { mode: "turns", value: 3, tick: "end" },
     rules: "Restore 1d6 hp per stack. Lasts for a set amount of turns specified by the skill that applied it."
   },
   blinded: {
@@ -156,6 +160,16 @@ export const MECHANICAL = {
     core: "stun", kind: "status", auto: "reminder", stacks: null, duration: { mode: "turns", value: 1, tick: "end" },
     rules: "−1 AP, lasts 1 turn, doesn't stack.",
     turnNote: "Stunned: −1 AP this turn."
+  },
+  haste: {
+    core: "hover", kind: "status", auto: "reminder", stacks: null, duration: { mode: "turns", value: 1, tick: "end" },
+    rules: "+1 AP.",
+    turnNote: "Haste: +1 AP this turn."
+  },
+  slow: {
+    core: "sleep", kind: "status", auto: "reminder", stacks: null, duration: { mode: "turns", value: 1, tick: "end" },
+    rules: "−1 AP.",
+    turnNote: "Slowed: −1 AP this turn."
   }
 };
 

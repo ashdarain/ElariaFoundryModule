@@ -7,6 +7,7 @@ import { readSkillMod, skillRollPreset } from "../dice/skill.mjs";
 import { parseDamageText } from "../dice/formula.mjs";
 import { spendItemCosts, spentHTML, itemCosts } from "../combat/costs.mjs";
 import { warnIfSilenced } from "../status/status.mjs";
+import { statusAppsFor } from "../status/item-statuses.mjs";
 
 /**
  * Item types that can be "used" (skill mod → damage → chat): character masteries, monster abilities and gear
@@ -78,6 +79,8 @@ export class ElariaItem extends Item {
     const preset = skillRollPreset({ actor, skill, name: this.name, img: this.img, targets, aoe: this.isAoe });
     // The damage roll that follows gets the same number of targets (an AoE skill roll is one roll for all of them).
     if (this.hasDamage) preset.next = { itemUuid: this.uuid, actorUuid: actor?.uuid ?? "", targets, aoe: this.isAoe };
+    // Statuses it applies go on the damage card when there is one, else on this skill mod card.
+    else preset.applyStatuses = statusAppsFor(this);
     return preset;
   }
 
@@ -104,7 +107,7 @@ export class ElariaItem extends Item {
     return { actor: actor ?? null, dice: dice || "3d6", stat, bonus: read.bonus, bonusPerHit: !!read.bonus,
       // Damage rolls take no injury penalty, only status roll modifiers (Fear, custom statuses).
       label: this.name, note, img: this.img, penalty: (actor ?? this.actor)?.system.penalties?.damage ?? 0,
-      hits, aoe: this.isAoe, targets, damage: itemDamageProfile(this, actor ?? this.actor) };
+      hits, aoe: this.isAoe, targets, damage: itemDamageProfile(this, actor ?? this.actor), applyStatuses: statusAppsFor(this) };
   }
 
   /**
@@ -235,6 +238,7 @@ export class ElariaItem extends Item {
       flags: { elaria: {
         ...(paid.length ? { paid: true } : {}),
         mastery: { itemUuid: this.uuid, actorUuid: actor?.uuid ?? "" },
+        ...(statusAppsFor(this) ? { applyStatuses: statusAppsFor(this) } : {}),
         ...(skill ? { skill: { ...skill, name: this.name, img: this.img, actorUuid: actor?.uuid ?? "" } } : {})
       } }
     });

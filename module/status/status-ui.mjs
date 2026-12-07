@@ -1,5 +1,5 @@
 import { MECHANICAL, RESIST_RULE } from "./definitions.mjs";
-import { actorStatuses, addStatus, durationText, modifierSummary, removeStatus, setStacks, statusInfo } from "./status.mjs";
+import { CURES, actorStatuses, addStatus, cureStatuses, durationText, modifierSummary, removeStatus, setStacks, statusInfo } from "./status.mjs";
 
 /**
  * The Status tab (character sheets after Bio, monster sheets after Notes), the "Add status" picker and posting a
@@ -44,13 +44,27 @@ export async function statusTabContext(actor, sheet) {
   }
   // Other Active Effects (from items, modules …): listed so they can be seen and switched off.
   const others = actor.effects.filter(e => !statusInfo(e)).map(e => ({ id: e.id, name: e.name, img: e.img, disabled: e.disabled }));
-  return { statuses, others, canEdit: sheet?.isEditable ?? actor.isOwner, resistRule: RESIST_RULE };
+  const keys = new Set(statuses.map(s => s.key));
+  const cures = Object.entries(CURES).filter(([, list]) => list.some(k => keys.has(k)))
+    .map(([kind, list]) => ({ kind, label: L(`ELARIA.Status.cure.${kind}`),
+      hint: game.i18n.format("ELARIA.Status.cure.hint", { names: list.map(k => L(`ELARIA.Status.name.${k}`)).join(", ") }) }));
+  // Characters: their mood (sets the burst gauge maximum), changeable here as well as on the Bio tab.
+  const burst = actor.system.conditions?.burst;
+  const mood = burst && CONFIG.ELARIA?.moods ? {
+    value: burst.mood,
+    choices: Object.fromEntries(Object.entries(CONFIG.ELARIA.moods)
+      .map(([m, max]) => [m, game.i18n.format("ELARIA.Burst.moodOption", { mood: m, max })]))
+  } : null;
+  return { statuses, others, cures, mood, canEdit: sheet?.isEditable ?? actor.isOwner, resistRule: RESIST_RULE };
 }
 
 /** Sheet actions (this = the sheet). */
 export const STATUS_ACTIONS = {
   addStatus(event) {
     return pickStatus(this.document);
+  },
+  cureStatus(event, target) {
+    return cureStatuses(this.document, target.dataset.cure);
   },
   addCustomStatus(event) {
     return game.elaria.StatusEditor.open(this.document, null);
@@ -86,8 +100,19 @@ export const STATUS_ACTIONS = {
   }
 };
 
-/** "Add a status": the mechanical ones (with how far each is automated), or a custom one. */
+/** "Add a status" to an actor: the mechanical ones (with how far each is automated), or a custom one. */
 export async function pickStatus(actor) {
+  const result = await chooseStatus(game.i18n.format("ELARIA.Status.addTitle", { name: actor.name }));
+  if (result === "custom") {
+    try { return await game.elaria.StatusEditor.open(actor, null); }
+    catch (err) { console.error("Elaria | status editor", err); ui.notifications.error(`Elaria: the status editor couldn't open (${err.message}).`); return null; }
+  }
+  if (result?.key) return addStatus(actor, { key: result.key, stacks: result.stacks });
+  return null;
+}
+
+/** The status list window: resolves to { key, stacks }, "custom" (Custom status… pressed) or null. */
+export async function chooseStatus(title) {
   const groups = { dot: [], status: [] };
   for (const [key, def] of Object.entries(MECHANICAL)) {
     const auto = AUTO_LABELS[def.auto];
@@ -111,7 +136,7 @@ export async function pickStatus(actor) {
     </div>
     <p class="hint">${esc(RESIST_RULE)}</p>`;
   const result = await foundry.applications.api.DialogV2.wait({
-    window: { title: game.i18n.format("ELARIA.Status.addTitle", { name: actor.name }), icon: "fa-solid fa-hourglass-half" },
+    window: { title, icon: "fa-solid fa-hourglass-half" },
     classes: ["elaria", "status-pick-dialog"],
     position: { width: 520 },
     content: content + `<input type="hidden" name="key" value="">`,
@@ -141,12 +166,7 @@ export async function pickStatus(actor) {
     },
     rejectClose: false
   });
-  if (result === "custom") {
-    try { return await game.elaria.StatusEditor.open(actor, null); }
-    catch (err) { console.error("Elaria | status editor", err); ui.notifications.error(`Elaria: the status editor couldn't open (${err.message}).`); return null; }
-  }
-  if (result?.key) return addStatus(actor, { key: result.key, stacks: result.stacks });
-  return null;
+  return result ?? null;
 }
 
 /** A status to chat: name, stacks, duration, what it does. */

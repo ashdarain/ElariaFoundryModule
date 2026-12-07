@@ -1,0 +1,28 @@
+{{#if (or statusApps.canEdit statusApps.list.length)}}
+<fieldset class="status-apps">
+  <legend>{{localize "ELARIA.StatusApp.title"}}</legend>
+  {{#if statusApps.list.length}}
+  <ul class="status-app-list">
+    {{#each statusApps.list}}
+    <li data-status-index="{{index}}">
+      <img src="{{img}}" alt="">
+      <span class="name">{{label}}</span>
+      {{#if custom}}<span class="auto custom">{{localize "ELARIA.Status.customTag"}}</span>{{/if}}
+      <span class="duration"><i class="fa-regular fa-clock"></i> {{duration}}</span>
+      {{#if ../statusApps.canEdit}}
+      <a data-action="editItemStatus" data-tooltip="ELARIA.Status.edit"><i class="fa-solid fa-pen-to-square"></i></a>
+      <a data-action="removeItemStatus" data-tooltip="ELARIA.Status.remove"><i class="fa-solid fa-trash"></i></a>
+      {{/if}}
+    </li>
+    {{/each}}
+  </ul>
+  {{else}}<p class="hint">{{localize "ELARIA.StatusApp.none"}}</p>{{/if}}
+  {{#if statusApps.canEdit}}
+  <div class="status-app-buttons">
+    <button type="button" data-action="addItemStatus"><i class="fa-solid fa-plus"></i> {{localize "ELARIA.Status.add"}}</button>
+    <button type="button" data-action="addItemCustomStatus"><i class="fa-solid fa-sliders"></i> {{localize "ELARIA.Status.addCustom"}}</button>
+  </div>
+  <p class="hint">{{localize "ELARIA.StatusApp.hint"}}</p>
+  {{/if}}
+</fieldset>
+{{/if}}
